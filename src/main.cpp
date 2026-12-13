@@ -22,6 +22,14 @@ int main() {
             }
         }
         window.clear(sf::Color(18,17,34));
+        sf::RectangleShape wall({39,39});
+        wall.setFillColor(sf::Color(72,70,102));
+        for (int y=0;y<Map::height;++y)
+            for (int x=0;x<Map::width;++x)
+                if (!game.map().open({x,y})) {
+                    wall.setPosition(20+x*40,20+y*40);
+                    window.draw(wall);
+                }
         sf::CircleShape token(15,8);
         auto p = game.player().pos();
         token.setPosition(25+p.x*40,25+p.y*40);

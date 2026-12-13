@@ -13,6 +13,8 @@ int main() {
     Game game;
     game.move({-1,0});
     assert(game.player().pos().x == 1);
-    game.move({1,0});
-    assert(game.player().pos().x == 2);
+    Point dir = game.map().open({2,1}) ? Point{1,0} : Point{0,1};
+    game.move(dir);
+    assert((game.player().pos() == Point{1,1}+dir));
+    assert(!game.map().open({2,2}) && !game.map().open({-1,5}));
 }
