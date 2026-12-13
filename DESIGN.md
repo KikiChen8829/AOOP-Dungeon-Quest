@@ -64,9 +64,9 @@ KikiChen8829、shihhhhhan07、xinu0726、nina03300 共用一台電腦，一起�
 
 | 組員 | 試玩報告 | 參與內容 |
 |---|---|---|
-| KikiChen8829 | [遊戲整合與操作改善](docs/playtests/KikiChen8829-keyboard-and-mouse.md) | 負責專題統籌與遊戲整合，彙整組員回饋、安排功能修改順序，並試玩驗收各版成果。 |
-| shihhhhhan07 | [迷宮與關卡測試](docs/playtests/shihhhhhan07-maze-collision-and-timer.md) | 參與迷宮路線、關卡試玩與難度討論。 |
-| xinu0726 | [戰鬥與道具平衡](docs/playtests/xinu0726-combat-and-inventory.md) | 參與戰鬥試玩、道具效果與難易度討論。 |
-| nina03300 | [美術、動畫、介面與音效測試](docs/playtests/nina03300-windows-display-and-audio.md) | 參與畫面辨識度、介面操作、攻擊動畫及音效試玩與討論。 |
+| KikiChen8829 | [遊戲整合與操作改善](docs/playtests/KikiChen8829-keyboard-and-mouse.md) | 共同提出整體構想，參與技能與寶物調整，負責專題統籌與遊戲整合，彙整組員回饋、安排功能修改順序，並試玩驗收各版成果。 |
+| shihhhhhan07 | [迷宮與關卡測試](docs/playtests/shihhhhhan07-maze-collision-and-timer.md) | 參與技能與寶物調整、迷宮路線試玩與關卡難度討論。 |
+| xinu0726 | [戰鬥與道具平衡](docs/playtests/xinu0726-combat-and-inventory.md) | 共同提出整體構想，參與戰鬥試玩、道具效果與難易度討論。 |
+| nina03300 | [美術、動畫、介面與音效測試](docs/playtests/nina03300-windows-display-and-audio.md) | 參與技能與寶物調整，試玩並討論畫面、介面、攻擊動畫及音效。 |
 
 各份報告的共同署名對應開發期間的設計與試玩貢獻。Codex 整理文件並在 v1.0.0 複驗，模擬時間與戰鬥數據均來自程式測試。
