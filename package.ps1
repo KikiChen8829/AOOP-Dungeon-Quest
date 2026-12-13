@@ -11,4 +11,7 @@ Copy-Item build/preview/DungeonQuest.exe "$dest/勇者是隻貓.exe"
 Copy-Item README.md,DESIGN.md $dest
 Copy-Item ../SFML-2.6.2/license.md "$dest/SFML-license.md"
 $paths = ($files + @('勇者是隻貓.exe','README.md','DESIGN.md','SFML-license.md')) | ForEach-Object { "$dest/$_" }
+New-Item -ItemType Directory -Force "$dest/docs/playtests" | Out-Null
+Copy-Item docs/playtests/*.md "$dest/docs/playtests"
+$paths += "$dest/docs"
 Compress-Archive -LiteralPath $paths -DestinationPath 勇者是隻貓-Windows-x64.zip -Force
