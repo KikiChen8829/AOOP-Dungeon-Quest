@@ -50,6 +50,17 @@ int main(int argc, char** argv) {
         sf::sleep(sf::milliseconds(140));
         if (!save("strike.png")) return 11;
         ui.key(K::Escape);
+        ui.tick(sf::seconds(130));
+        ui.key(K::Escape);
+        ui.key(K::I);
+        ui.tick(sf::seconds(130));
+        ui.key(K::I);
+        if (!ui.playingFloor(1)) return 13;
+        ui.tick(sf::seconds(120));
+        if (!ui.finished(false) || !save("timeout.png")) return 14;
+        ui.key(K::R);
+        if (!ui.playingFloor(1)) return 15;
+        ui.key(K::Escape);
         ui.key(K::M);
         ui.key(K::Enter);
         for (std::string result : {"loss","win"}) {
@@ -79,10 +90,13 @@ int main(int argc, char** argv) {
         }
         return 0;
     }
-    sf::Clock repeat;
+    sf::Clock repeat,frame;
+    bool focused=window.hasFocus();
     sf::Keyboard::Key held=sf::Keyboard::Unknown;
     int delay=250;
     while (window.isOpen()) {
+        auto elapsed=frame.restart();
+        if (focused) ui.tick(elapsed);
         sf::Event event;
         while (window.pollEvent(event)) {
             if (event.type == sf::Event::Closed) return 0;
@@ -92,7 +106,14 @@ int main(int argc, char** argv) {
                 held=sf::Keyboard::Unknown;
                 if (!ui.click(event.mouseButton.x,event.mouseButton.y)) return 0;
             }
-            if (event.type==sf::Event::LostFocus) ui.stopWalking();
+            if (event.type==sf::Event::LostFocus) {
+                focused=false;
+                ui.stopWalking();
+            }
+            if (event.type==sf::Event::GainedFocus) {
+                focused=true;
+                frame.restart();
+            }
             if (event.type == sf::Event::LostFocus ||
                 (event.type==sf::Event::KeyReleased && event.key.code==held))
                 held=sf::Keyboard::Unknown;

@@ -10,6 +10,7 @@ class Game {
     Player checkpoint;
     Map maze;
     int floorNo = 1;
+    int remainingUs = 0;
     bool cleared = false;
     std::string notice;
     void loadFloor();
@@ -20,6 +21,10 @@ class Game {
 public:
     Game();
     void retryFloor();
+    void elapse(long long microseconds);
+    int secondsLeft() const { return (remainingUs+999999)/1000000; }
+    bool expired() const { return remainingUs==0; }
+    bool lost() const { return !hero.alive() || expired(); }
     static constexpr Point gate{17,13};
     int targetId() const { return target; }
     int level() const { return floorNo; }
@@ -27,6 +32,7 @@ public:
     const std::string& message() const { return notice; }
     const auto& items() const { return loot; }
     void drink() {
+        if (lost() || cleared) return;
         if (hero.drink()) notice = "使用藥水，恢復生命";
         else notice = hero.hp()==hero.maxHp() ? "生命已滿" : "藥水已用完";
     }

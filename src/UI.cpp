@@ -31,6 +31,17 @@ bool UI::click(int x,int y) {
     }
     return true;
 }
+void UI::tick(sf::Time elapsed) {
+    if (screen!=Screen::Play) return;
+    game.elapse(elapsed.asMicroseconds());
+    if (game.expired()) {
+        screen=Screen::Loss;
+        buttons.clear();
+        walk.clear();
+        impact.target=-1;
+        if (sound) playCue(Cue::Defeat);
+    }
+}
 void UI::update() {
     if (walk.empty() || step.getElapsedTime().asMilliseconds()<105) return;
     step.restart();
@@ -90,9 +101,10 @@ bool UI::key(K::Key k) {
             case K::Escape: screen=Screen::Pause; break;
             default: break;
         }
-        if (!game.player().alive()) screen=Screen::Loss;
+        if (game.lost()) screen=Screen::Loss;
         if (game.won()) screen=Screen::Win;
     }
+    if (screen!=Screen::Play) impact.target=-1;
     if (swing) {
         impact.dealt=previousHP-(game.enemy()?game.enemy()->hp():0);
         impact.taken=hp-game.player().hp();
@@ -260,7 +272,10 @@ void UI::panel() {
     box(818,118,184*p.hp()/100,10,rose);
     text(818,146,"攻擊 "+to_string(p.attack())+"     防禦 "+to_string(p.defense()));
     text(818,184,"藥水 × "+to_string(p.inventory().potions()),18,mint);
-    text(818,222,"敵人 × "+to_string(game.monsters().size()));
+    text(818,222,"敵人 × "+to_string(game.monsters().size()),16);
+    int left=game.secondsLeft();
+    std::string time=to_string(left/60)+(left%60<10?":0":":")+to_string(left%60);
+    text(900,219,"剩 "+time,19,left<=20?rose:gold);
     box(818,267,184,2,0x494361);
     if (auto e=game.enemy()) {
         text(818,290,e->name(),22,rose);
@@ -292,7 +307,7 @@ void UI::draw() {
     }
     if (screen==Screen::Help) {
         text(520,60,"冒險指南",32,gold,true);
-        text(190,125,"HP 歸零即戰敗。R 回到該層起點，N 從第一層重新開始。",17,rose);
+        text(190,125,"HP 或倒數歸零即戰敗。R 重試本關，N 從第一層重新開始。",17,rose);
         text(190,175,"WASD 或方向鍵一步一格。找寶箱升級武器，拾取紅色藥水。");
         text(190,230,"碰到敵人進入回合戰。按空白鍵攻擊，敵人蓄力時按 G 反擊。");
         text(190,285,"H 補 45 點生命，不消耗回合。I 查看背包。Esc 暫停。");
@@ -321,7 +336,7 @@ void UI::draw() {
     } else {
         bool win=screen==Screen::Win;
         text(400,245,win?"虛空之王已倒下":"冒險失敗",32,win?mint:rose,true);
-        text(400,310,win?"六層迷宮全數突破！":"第 "+to_string(game.level())+" 層生命歸零，重試將回到本層起點",20,gold,true);
+        text(400,310,win?"六層迷宮全數突破！":"第 "+to_string(game.level())+(game.expired()?" 層時間用盡":" 層生命歸零")+"，重試將回到本層起點",20,gold,true);
         if (win) {
             button(200,382,190,44,"R   重新開始",K::R,gold);
             button(410,382,190,44,"Esc   主選單",K::Escape,gray);

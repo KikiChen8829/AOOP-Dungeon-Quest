@@ -58,6 +58,8 @@ void runCampaign(bool careful) {
         int level=game.level();
         game.move({(key=='D')-(key=='A'),(key=='S')-(key=='W')});
         if (level!=game.level()) {
+            constexpr int limits[]={120,135,150,165,180,210};
+            assert(game.secondsLeft()==limits[game.level()-1]);
             entry=game.player();
             assert(game.level()==level+1 && game.player().defense()==3+level);
             std::cout << "Floor " << level << " cleared, HP " << game.player().hp() << std::endl;
@@ -83,6 +85,15 @@ void runCampaign(bool careful) {
     }
 }
 int main() {
+    Game timed;
+    timed.elapse(119999999);
+    assert(!timed.lost() && timed.secondsLeft()==1);
+    timed.elapse(1);
+    assert(timed.expired() && timed.lost() && timed.player().alive());
+    timed.move({0,1});
+    assert((timed.player().pos()==Point{1,1}));
+    timed.retryFloor();
+    assert(!timed.lost() && timed.secondsLeft()==120);
     runCampaign(true);
     runCampaign(false);
     Player hero;

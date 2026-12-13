@@ -5,13 +5,21 @@
 
 Game::Game() { loadFloor(); }
 
+void Game::elapse(long long microseconds) {
+    if (lost() || cleared || microseconds<=0) return;
+    remainingUs -= int(std::min<long long>(remainingUs,microseconds));
+}
+
 void Game::retryFloor() {
-    if (hero.alive() || cleared) return;
+    if (!lost() || cleared) return;
     hero=checkpoint;
     loadFloor();
 }
 
 void Game::loadFloor() {
+    // More guards and the final boss need additional time.
+    constexpr int limits[]={120,135,150,165,180,210};
+    remainingUs=limits[floorNo-1]*1000000;
     checkpoint=hero;
     target=-1;
     battle=Battle{};
@@ -32,7 +40,7 @@ void Game::loadFloor() {
             20+6*floorNo, 7+2*floorNo, floorNo);
 }
 void Game::fight(bool guard) {
-    if (!enemy() || !hero.alive()) return;
+    if (!enemy() || lost()) return;
     battle.play(hero, *foes.at(target), guard);
     if (!enemy()->alive()) {
         if (floorNo==6 && target==index(gate)) cleared=true;
@@ -48,7 +56,7 @@ void Game::fight(bool guard) {
     }
 }
 void Game::move(Point direction) {
-    if (cleared || enemy() || !hero.alive()) return;
+    if (cleared || enemy() || lost()) return;
     Point p = hero.pos() + direction;
     if (!maze.open(p)) return;
     if (foes.count(index(p))) {
