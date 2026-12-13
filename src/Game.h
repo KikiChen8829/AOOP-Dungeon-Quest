@@ -10,8 +10,11 @@ class Game {
     std::map<int,std::unique_ptr<Monster>> foes;
     int target = -1;
     Battle battle;
+    std::map<int,Item> loot;
 public:
     Game();
+    const auto& items() const { return loot; }
+    void drink() { hero.drink(); }
     static int index(Point p) { return p.y*Map::width+p.x; }
     const auto& monsters() const { return foes; }
     const Monster* enemy() const { return target<0 ? nullptr : foes.at(target).get(); }

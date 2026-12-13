@@ -1,5 +1,7 @@
 ﻿#include "Game.h"
 Game::Game() {
+    loot[index({5,1})] = Item::Chest;
+    loot[index({7,7})] = Item::Potion;
     foes[index({3,3})] = std::make_unique<Monster>(30,10,2);
 }
 void Game::fight(bool guard) {
@@ -20,4 +22,9 @@ void Game::move(Point direction) {
         return;
     }
     hero.moveTo(p);
+    auto it = loot.find(index(p));
+    if (it != loot.end()) {
+        hero.pickup(it->second);
+        loot.erase(it);
+    }
 }

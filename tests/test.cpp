@@ -26,4 +26,10 @@ int main() {
     assert(tank.hp()==20 && hero.hp()==88);
     battle.play(hero,slime,false);
     assert(hero.hp()==88);
+    hero.pickup(Item::Chest);
+    assert(hero.attack()==15 && hero.inventory().weapon()==1);
+    assert(hero.drink() && hero.hp()==100);
+    assert(!hero.drink() && hero.inventory().potions()==2);
+    hero.damage(99);
+    assert(hero.drink() && hero.drink() && !hero.drink());
 }

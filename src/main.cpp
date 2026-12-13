@@ -17,6 +17,7 @@ int main() {
                 case K::S: case K::Down:  game.move({0,1}); break;
                 case K::A: case K::Left:  game.move({-1,0}); break;
                 case K::D: case K::Right: game.move({1,0}); break;
+                case K::H: game.drink(); break;
                 case K::Space: game.fight(false); break;
                 case K::G: game.fight(true); break;
                 case K::Escape: return 0;
@@ -42,7 +43,13 @@ int main() {
             token.setFillColor(game.danger()?sf::Color::Yellow:sf::Color::Red);
             window.draw(token);
         }
+        for (auto [id,item] : game.items()) {
+            token.setPosition(25+id%19*40,25+id/19*40);
+            token.setFillColor(item==Item::Chest?sf::Color::Yellow:sf::Color::Green);
+            window.draw(token);
+        }
         window.setTitle("HP "+std::to_string(game.player().hp())+
+            "   H: potions "+std::to_string(game.player().inventory().potions())+
             (game.enemy()?"   Slime "+std::to_string(game.enemy()->hp())+"  Space: attack   G: guard":""));
         window.display();
     }

@@ -22,9 +22,21 @@ public:
     void heal(int amount);
 };
 
+#include "Inventory.h"
 class Player : public Entity {
+    Inventory bag;
     Point position{1,1};
 public:
+    const Inventory& inventory() const { return bag; }
+    void pickup(Item item) {
+        bag.collect(item);
+        if (item == Item::Chest) power += 3;
+    }
+    bool drink() {
+        if (!alive() || hp() == maxHp() || !bag.consume()) return false;
+        heal(45);
+        return true;
+    }
     Player() : Entity(100, 12, 3) {}
     const char* name() const override { return "Knight"; }
     Point pos() const { return position; }
