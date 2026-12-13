@@ -19,4 +19,6 @@ public:
     explicit UI(sf::RenderTarget& target);
     bool key(sf::Keyboard::Key k);
     void draw();
+    bool finished(bool win) const { return screen==(win?Screen::Win:Screen::Loss); }
+    bool facingBoss() const { return dynamic_cast<const Boss*>(game.enemy())!=nullptr; }
 };

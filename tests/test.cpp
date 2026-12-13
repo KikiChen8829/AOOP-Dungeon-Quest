@@ -1,7 +1,76 @@
 ﻿#include "Game.h"
 #include "Entity.h"
 #include <cassert>
+#include <queue>
+#include <iostream>
+#include <fstream>
+#include <algorithm>
+
+// Find a shortest path using only open tiles. Never modify game state directly.
+std::string route(const Game& game, int goal) {
+    std::map<int,std::string> paths;
+    std::queue<Point> q;
+    q.push(game.player().pos());
+    paths[Game::index(q.front())]="";
+    while (!q.empty()) {
+        Point p=q.front();
+        q.pop();
+        int id=Game::index(p);
+        if (id==goal) return paths.at(id);
+        for (auto [key,d] : std::map<char,Point>{{'A',{-1,0}},{'D',{1,0}},{'W',{0,-1}},{'S',{0,1}}}) {
+            Point next=p+d;
+            int n=Game::index(next);
+            if (!game.map().open(next) || paths.count(n)) continue;
+            paths[n]=paths.at(id)+key;
+            q.push(next);
+        }
+    }
+    assert(false && "unreachable room");
+    return "";
+}
+
+void runCampaign(bool careful) {
+    Game game;
+    std::ofstream log(careful?"build/win.txt":"build/loss.txt");
+    int fights=0;
+    for (int action=0; action<3000 && !game.won() && game.player().alive(); ++action) {
+        if (game.enemy()) {
+            if (careful && game.player().hp()<=55 && game.player().inventory().potions()) {
+                game.drink();
+                log << 'H';
+            }
+            bool guard=careful && game.danger();
+            log << (guard?'G':'X');
+            game.fight(guard);
+            if (!game.enemy()) ++fights;
+            continue;
+        }
+        int goal=Game::index(Game::gate);
+        if (!game.items().empty()) {
+            goal=game.items().begin()->first;
+            for (auto [id,item] : game.items()) if (item==Item::Chest) goal=id;
+        } else if (!game.monsters().empty()) goal=game.monsters().begin()->first;
+        auto path=route(game,goal);
+        assert(!path.empty());
+        char key=path.front();
+        log << key;
+        int level=game.level();
+        game.move({(key=='D')-(key=='A'),(key=='S')-(key=='W')});
+        if (level!=game.level()) {
+            assert(game.level()==level+1 && game.player().defense()==3+level);
+            std::cout << "Floor " << level << " cleared, HP " << game.player().hp() << std::endl;
+        }
+    }
+    std::cout << "Floor " << game.level() << " HP " << game.player().hp()
+              << " fights " << fights << " sword " << game.player().inventory().weapon() << std::endl;
+    if (careful) {
+        assert(game.won() && game.level()==6 && fights==22);
+        assert(game.player().inventory().weapon()==6);
+    } else assert(!game.player().alive() && !game.won());
+}
 int main() {
+    runCampaign(true);
+    runCampaign(false);
     Player hero;
     Monster slime(12,5,1);
     Entity& enemy = slime;
