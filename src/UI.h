@@ -10,6 +10,12 @@ class UI {
     sf::RenderTarget& out;
     void box(int x,int y,int w,int h,unsigned rgb);
     void text(int x,int y,std::string s,int size=18,unsigned rgb=0xf0ebde,bool center=false);
+    struct Button { sf::IntRect area; sf::Keyboard::Key action; };
+    std::vector<Button> buttons;
+    sf::Vector2i cursor{-1,-1};
+    void button(int x,int y,int w,int h,std::string label,sf::Keyboard::Key action,unsigned color);
+    std::deque<Point> walk;
+    sf::Clock step;
     bool sound;
     sf::VertexArray quads{sf::Quads};
     void flush();
@@ -22,6 +28,11 @@ public:
     explicit UI(sf::RenderTarget& target,bool audio=true);
     bool key(sf::Keyboard::Key k);
     void draw();
+    bool hitConfirmed() const { return game.enemy() && game.enemy()->hp()<game.enemy()->maxHp(); }
+    void hover(int x,int y) { cursor={x,y}; }
+    void stopWalking() { walk.clear(); }
+    bool click(int x,int y);
+    void update();
     bool finished(bool win) const { return screen==(win?Screen::Win:Screen::Loss); }
     bool facingBoss() const { return dynamic_cast<const Boss*>(game.enemy())!=nullptr; }
 };

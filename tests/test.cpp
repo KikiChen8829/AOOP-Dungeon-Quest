@@ -108,6 +108,13 @@ int main() {
     for (int i=1;i<=6;i++) {
         Map maze(i);
         assert(maze.open(Game::gate));
+        Point p{1,1};
+        assert(maze.path(p,{0,0}).empty() && maze.path(p,p).empty());
+        for (Point next : maze.path(p,Game::gate)) {
+            assert(maze.open(next) && std::abs(next.x-p.x)+std::abs(next.y-p.y)==1);
+            p=next;
+        }
+        assert(p==Game::gate);
         for (int y=1;y<14;y+=2)
             for (int x=1;x<18;x+=2) assert(maze.open({x,y}));
     }

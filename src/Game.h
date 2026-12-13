@@ -19,6 +19,7 @@ class Game {
 public:
     Game();
     static constexpr Point gate{17,13};
+    int targetId() const { return target; }
     int level() const { return floorNo; }
     bool won() const { return cleared; }
     const std::string& message() const { return notice; }

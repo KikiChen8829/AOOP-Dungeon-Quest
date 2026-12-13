@@ -9,7 +9,42 @@ UI::UI(sf::RenderTarget& target,bool audio) : out(target), sound(audio) {
     if (!font.loadFromFile("C:/Windows/Fonts/msjhbd.ttc") && !font.loadFromFile("C:/Windows/Fonts/msjh.ttc"))
         font.loadFromFile("C:/Windows/Fonts/msyh.ttc");
 }
+void UI::button(int x,int y,int w,int h,std::string label,K::Key action,unsigned color) {
+    sf::IntRect area(x,y,w,h);
+    buttons.push_back({area,action});
+    bool over=area.contains(cursor);
+    box(x,y,w,h,over?0xfff6db:color);
+    box(x+2,y+2,w-4,h-4,over?0x484063:0x28243f);
+    text(x+w/2,y+h/2-12,label,h>48?21:16,over?0xffffff:color,true);
+}
+bool UI::click(int x,int y) {
+    walk.clear();
+    for (auto b : buttons)
+        if (b.area.contains(x,y)) return key(b.action);
+    if (screen!=Screen::Play || !sf::IntRect(20,20,760,600).contains(x,y)) return true;
+    Point destination{(x-20)/40,(y-20)/40};
+    if (game.enemy()) {
+        if (Game::index(destination)==game.targetId()) return key(K::Space);
+    } else {
+        walk=game.map().path(game.player().pos(),destination);
+        step.restart();
+    }
+    return true;
+}
+void UI::update() {
+    if (walk.empty() || step.getElapsedTime().asMilliseconds()<105) return;
+    step.restart();
+    auto from=game.player().pos(), next=walk.front();
+    walk.pop_front();
+    auto level=game.level();
+    auto items=game.items().size();
+    game.move({next.x-from.x,next.y-from.y});
+    if (game.enemy() || game.level()!=level) walk.clear();
+    if (sound && (game.level()!=level || items!=game.items().size())) playCue(Cue::Treasure);
+}
 bool UI::key(K::Key k) {
+    walk.clear();
+    buttons.clear();
     if (k==K::F2) { sound=!sound; return true; }
     int hp=game.player().hp(), level=game.level();
     auto items=game.items().size();
@@ -114,10 +149,10 @@ void UI::title() {
     text(520,87,"DUNGEON QUEST",62,0x100c1f,true);
     text(520,81,"DUNGEON QUEST",62,gold,true);
     text(520,177,"失  落  迷  宮",32,mint,true);
-    box(374,453,292,54,gold);
-    box(378,457,284,46,0x392538);
-    text(520,463,"Enter    開始冒險",22,gold,true);
-    text(520,545,sound?"F1   操作說明     F2   靜音     Esc   離開":"F1   操作說明     F2   開聲     Esc   離開",18,gray,true);
+    button(374,453,292,54,"Enter    開始冒險",K::Enter,gold);
+    button(303,538,158,42,"F1   操作說明",K::F1,mint);
+    button(473,538,126,42,sound?"F2   靜音":"F2   開聲",K::F2,gray);
+    button(611,538,126,42,"Esc   離開",K::Escape,gray);
 }
 void UI::world() {
     const unsigned stone[]={0x474767,0x39576a,0x405e58,0x624455,0x51416d,0x713e49};
@@ -142,6 +177,7 @@ void UI::world() {
             }
         }
     }
+    for (Point p : walk) box(37+p.x*40,37+p.y*40,6,6,mint);
     sprite(Art::gate,702,542);
     for (auto [id,item] : game.items())
         sprite(item==Item::Chest?Art::chest:Art::bottle,22+id%19*40,22+id/19*40);
@@ -171,20 +207,23 @@ void UI::panel() {
         box(818,363,184,6,0x43324b);
         box(818,363,184*e->hp()/e->maxHp(),6,rose);
         text(818,375,game.danger()?"重擊！按 G 反擊":"普通攻擊",18,gold);
-        text(818,433,"Space   揮劍");
-        text(818,470,"G           格擋");
+        button(814,414,192,39,"Space    揮劍",K::Space,gold);
+        button(814,460,192,39,game.danger()?"G    反擊！":"G    格擋",K::G,mint);
     } else {
         text(818,292,game.message(),16,gold);
         sprite(Art::chest,818,350);
         sprite(Art::bottle,880,350);
         sprite(Art::gate,944,350);
-        text(818,433,"WASD   移動");
+        text(818,433,"點地面或 WASD 移動",16);
         text(818,470,"碰觸敵人進入戰鬥",16,gray);
     }
-    text(818,510,"H    喝藥    I    背包");
-    text(818,560,sound?"Esc 暫停    F2 靜音":"Esc 暫停    F2 開聲",16,gray);
+    button(814,510,92,40,"H  喝藥",K::H,rose);
+    button(914,510,92,40,"I  背包",K::I,mint);
+    button(814,562,92,40,"Esc 暫停",K::Escape,gray);
+    button(914,562,92,40,sound?"F2 靜音":"F2 開聲",K::F2,gray);
 }
 void UI::draw() {
+    buttons.clear();
     box(0,0,1040,640,0x110f20);
     if (screen==Screen::Title) {
         title();
@@ -197,27 +236,31 @@ void UI::draw() {
         text(190,285,"H 補 45 點生命，不消耗回合。I 查看背包。Esc 暫停。");
         text(190,340,"擊敗所有守衛，走到右下角出口。換層恢復 25 點生命並提升防禦。");
         text(190,395,"第六層清怪後，在出口擊敗虛空之王。");
-        text(520,515,"Enter    返回主選單",20,mint,true);
+        text(190,450,"滑鼠左鍵點地面自動行走，遇敵停下。點怪物揮劍，或點右側按鈕。",17,mint);
+        button(390,520,260,44,"Enter    返回主選單",K::Enter,gold);
         return;
     }
     world();
     panel();
     if (screen==Screen::Play) return;
+    buttons.clear(); // A modal blocks all controls behind it.
     box(135,180,530,280,gold);
     box(138,183,524,274,0x171527);
     if (screen==Screen::Bag) {
         auto& bag=game.player().inventory();
         text(400,210,"冒險背包",28,gold,true);
         text(400,275,"長劍  +"+to_string(bag.weapon())+"     攻擊加成 "+to_string(bag.weapon()*3),20,mint,true);
-        text(400,330,"H   回血藥水 × "+to_string(bag.potions())+"    ( +45 HP )",20,rose,true);
-        text(400,400,"I   關閉",18,gray,true);
+        button(239,322,322,42,"H   回血藥水 × "+to_string(bag.potions())+"    ( +45 HP )",K::H,rose);
+        button(319,390,162,42,"I   關閉",K::I,gray);
     } else if (screen==Screen::Pause) {
         text(400,250,"暫停冒險",30,gold,true);
-        text(400,345,"Esc   繼續       M   放棄本局並返回選單",18,gray,true);
+        button(194,340,150,45,"Esc   繼續",K::Escape,mint);
+        button(359,340,247,45,"M   放棄本局並返回選單",K::M,gray);
     } else {
         bool win=screen==Screen::Win;
         text(400,245,win?"虛空之王已倒下":"冒險失敗",32,win?mint:rose,true);
         text(400,310,win?"六層迷宮全數突破！":"止步於第 "+to_string(game.level())+" 層",20,gold,true);
-        text(400,395,"R   重新開始       Esc   主選單",18,gray,true);
+        button(200,382,190,44,"R   重新開始",K::R,gold);
+        button(410,382,190,44,"Esc   主選單",K::Escape,gray);
     }
 }

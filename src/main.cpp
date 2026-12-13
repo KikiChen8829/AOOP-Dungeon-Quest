@@ -24,23 +24,44 @@ int main(int argc, char** argv) {
         };
         if (!save("title.png")) return 3;
         using K=sf::Keyboard;
-        ui.key(K::F1);
+        ui.click(360,550);
         if (!save("help.png")) return 4;
-        ui.key(K::Enter);
-        ui.key(K::Enter);
+        ui.click(510,538);
+        ui.draw();
+        ui.click(510,475);
         if (!save("play.png")) return 5;
-        ui.key(K::I);
+        ui.click(960,530);
         if (!save("bag.png")) return 6;
-        ui.key(K::I);
+        ui.click(80,240);
+        ui.click(400,410);
+        ui.draw();
+        ui.click(850,580);
+        ui.draw();
+        ui.click(250,360);
+        // Click the first guard and let the same timed movement as live play run.
+        ui.click(80,240);
+        for (int i=0;i<5;++i) {
+            sf::sleep(sf::milliseconds(110));
+            ui.update();
+        }
+        ui.draw();
+        ui.click(80,240);
+        if (!ui.hitConfirmed()) return 10;
+        if (!save("strike.png")) return 11;
         ui.key(K::Escape);
-        ui.key(K::Escape);
+        ui.key(K::M);
+        ui.key(K::Enter);
         for (std::string result : {"loss","win"}) {
             std::ifstream replay(result+".txt");
             if (!replay) return 7;
             char key;
             bool boss=false;
             while (replay >> key) {
-                ui.key(key=='X'?K::Space:static_cast<K::Key>(K::A+key-'A'));
+                bool action=key=='X' || key=='G' || key=='H';
+                if (result=="win" && action) {
+                    ui.draw();
+                    ui.click(850,key=='X'?430:key=='G'?480:530);
+                } else ui.key(key=='X'?K::Space:static_cast<K::Key>(K::A+key-'A'));
                 if (ui.facingBoss() && !boss) {
                     boss=true;
                     if (!save("boss.png")) return 8;
@@ -58,6 +79,13 @@ int main(int argc, char** argv) {
         sf::Event event;
         while (window.pollEvent(event)) {
             if (event.type == sf::Event::Closed) return 0;
+            if (event.type==sf::Event::MouseMoved)
+                ui.hover(event.mouseMove.x,event.mouseMove.y);
+            if (event.type==sf::Event::MouseButtonPressed && event.mouseButton.button==sf::Mouse::Left) {
+                held=sf::Keyboard::Unknown;
+                if (!ui.click(event.mouseButton.x,event.mouseButton.y)) return 0;
+            }
+            if (event.type==sf::Event::LostFocus) ui.stopWalking();
             if (event.type == sf::Event::LostFocus ||
                 (event.type==sf::Event::KeyReleased && event.key.code==held))
                 held=sf::Keyboard::Unknown;
@@ -76,6 +104,7 @@ int main(int argc, char** argv) {
             repeat.restart();
             delay=115;
         }
+        ui.update();
         window.clear();
         ui.draw();
         window.display();
