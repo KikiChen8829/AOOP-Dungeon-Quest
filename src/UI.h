@@ -16,6 +16,13 @@ class UI {
     void button(int x,int y,int w,int h,std::string label,sf::Keyboard::Key action,unsigned color);
     std::deque<Point> walk;
     sf::Clock step;
+    struct Impact {
+        sf::Clock timer;
+        Point origin{0,0};
+        int target=-1, dealt=0, taken=0;
+        bool guard=false;
+    } impact;
+    void drawStrike();
     bool sound;
     sf::VertexArray quads{sf::Quads};
     void flush();

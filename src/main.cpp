@@ -47,6 +47,7 @@ int main(int argc, char** argv) {
         ui.draw();
         ui.click(80,240);
         if (!ui.hitConfirmed()) return 10;
+        sf::sleep(sf::milliseconds(140));
         if (!save("strike.png")) return 11;
         ui.key(K::Escape);
         ui.key(K::M);

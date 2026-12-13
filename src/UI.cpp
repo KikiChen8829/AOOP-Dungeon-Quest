@@ -40,6 +40,7 @@ void UI::update() {
     auto items=game.items().size();
     game.move({next.x-from.x,next.y-from.y});
     if (game.enemy() || game.level()!=level) walk.clear();
+    if (level!=game.level()) impact.target=-1;
     if (sound && (game.level()!=level || items!=game.items().size())) playCue(Cue::Treasure);
 }
 bool UI::key(K::Key k) {
@@ -49,6 +50,12 @@ bool UI::key(K::Key k) {
     int hp=game.player().hp(), level=game.level();
     auto items=game.items().size();
     bool swing=game.enemy() && screen==Screen::Play && (k==K::Space || k==K::G);
+    int previousHP=swing?game.enemy()->hp():0;
+    if (swing) {
+        impact.origin=game.player().pos();
+        impact.target=game.targetId();
+        impact.guard=k==K::G;
+    }
     if (screen==Screen::Title) {
         if (k==K::Escape) return false;
         if (k==K::F1) screen=Screen::Help;
@@ -80,6 +87,11 @@ bool UI::key(K::Key k) {
         if (!game.player().alive()) screen=Screen::Loss;
         if (game.won()) screen=Screen::Win;
     }
+    if (swing) {
+        impact.dealt=previousHP-(game.enemy()?game.enemy()->hp():0);
+        impact.taken=hp-game.player().hp();
+        impact.timer.restart();
+    } else if (screen!=Screen::Play || level!=game.level()) impact.target=-1;
     if (sound) {
         if (screen==Screen::Loss) playCue(Cue::Defeat);
         else if (game.won() || level!=game.level() || items!=game.items().size()) playCue(Cue::Treasure);
@@ -154,6 +166,41 @@ void UI::title() {
     button(473,538,126,42,sound?"F2   靜音":"F2   開聲",K::F2,gray);
     button(611,538,126,42,"Esc   離開",K::Escape,gray);
 }
+void UI::drawStrike() {
+    float t=impact.timer.getElapsedTime().asSeconds();
+    if (impact.target<0 || t>=0.65f) return;
+    int x=40+40*(impact.target%Map::width), y=40+40*(impact.target/Map::width);
+    int px=40+40*impact.origin.x, py=40+40*impact.origin.y;
+    unsigned tint=impact.guard?mint:gold;
+    if (t<0.30f) {
+        int sweep=int(16*t/0.30f);
+        if (impact.dealt>0) {
+            for (int i=0;i<8;++i) {
+                int n=sweep-i;
+                if (n<0 || n>12) continue;
+                box(x-20+3*n,y+16-3*n,7,7,tint);
+                box(x-19+3*n,y+17-3*n,4,4,0xffffff);
+            }
+            for (int d : {-1,1}) {
+                box(x+d*(sweep+6),y+sweep,4,4,tint);
+                box(x+d*sweep,y-6-sweep,4,4,0xfff6db);
+            }
+        }
+        if (impact.guard) {
+            for (int i=-4;i<=4;++i)
+                box(px+4*i,py+19-2*std::abs(i),4,4,mint);
+        }
+    }
+    auto number=[&](int cx,int cy,int amount,unsigned color) {
+        if (!amount) return;
+        std::string label="-"+to_string(amount);
+        int top=cy-25-int(t*29);
+        text(cx+1,top+2,label,18,0x110f20,true);
+        text(cx,top,label,18,color,true);
+    };
+    number(x,y,impact.dealt,tint);
+    number(px,py,impact.taken,rose);
+}
 void UI::world() {
     const unsigned stone[]={0x474767,0x39576a,0x405e58,0x624455,0x51416d,0x713e49};
     unsigned base=stone[game.level()-1];
@@ -188,7 +235,15 @@ void UI::world() {
     }
     Point p=game.player().pos();
     box(22+p.x*40,57+p.y*40,36,3,mint);
-    sprite(Art::knight,22+p.x*40,21+p.y*40);
+    int dx=0,dy=0;
+    float t=impact.timer.getElapsedTime().asSeconds();
+    if (impact.target>=0 && p==impact.origin && t<0.24f && impact.dealt>0) {
+        int reach=int(10*(1-std::abs(t/0.12f-1)));
+        dx=reach*(impact.target%Map::width-p.x);
+        dy=reach*(impact.target/Map::width-p.y);
+    }
+    sprite(Art::knight,22+p.x*40+dx,21+p.y*40+dy);
+    drawStrike();
 }
 void UI::panel() {
     const auto& p=game.player();
