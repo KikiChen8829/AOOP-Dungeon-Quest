@@ -7,7 +7,7 @@ AOOP Final Project - Maze Exploration RPG
 
 | 組員 | 試玩報告 | 參與內容 |
 |---|---|---|
-| KikiChen8829 | [遊戲整合與操作改善](docs/playtests/KikiChen8829-keyboard-and-mouse.md) | 操作共用電腦、彙整試玩意見，回報 Enter 和空白鍵無反應，提出滑鼠操作需求。 |
+| KikiChen8829 | [遊戲整合與操作改善](docs/playtests/KikiChen8829-keyboard-and-mouse.md) | 負責專題統籌與遊戲整合，彙整組員回饋、安排功能修改順序，並試玩驗收各版成果。 |
 | shihhhhhan07 | [迷宮與關卡測試](docs/playtests/shihhhhhan07-maze-collision-and-timer.md) | 參與迷宮路線、關卡試玩與難度討論。 |
 | xinu0726 | [戰鬥與道具平衡](docs/playtests/xinu0726-combat-and-inventory.md) | 參與戰鬥試玩、道具效果與難易度討論。 |
 | nina03300 | [美術、動畫、介面與音效測試](docs/playtests/nina03300-windows-display-and-audio.md) | 參與畫面辨識度、介面操作、攻擊動畫及音效試玩與討論。 |

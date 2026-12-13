@@ -1,6 +1,8 @@
 ﻿# 勇者是隻貓｜設計決策與試玩紀錄
 
-四位組員共同討論時，由 KikiChen8829 操作共用電腦，彙整需求、決定修改順序並試玩驗收。例如，KikiChen8829 回報鍵盤無反應後，要求修正輸入問題並加入滑鼠操作，之後再依試玩結果調整重試方式、難度與畫面。Codex 依這些需求撰寫程式、執行編譯與自動測試，並整理本文件。
+四位組員一起討論玩法，由 KikiChen8829 操作共用電腦，將大家的試玩回饋整理成具體的修改項目。試玩時，KikiChen8829 發現 Enter 和空白鍵沒有反應，優先提出修正鍵盤輸入與加入滑鼠操作的需求。後續又提出從失敗關卡重試，並依試玩體驗調整各關時限與第六關補給。
+
+KikiChen8829 也協調 GitHub 版本發布，確認上傳時機，並提出提供 Windows 壓縮檔的需求，方便朋友下載試玩。Codex 依這些需求撰寫程式、執行編譯與自動測試，並整理本文件。
 
 | KikiChen8829 彙整的需求與試玩回饋 | 對應實作 | 驗證方式 |
 |---|---|---|
@@ -42,7 +44,7 @@ KikiChen8829、shihhhhhan07、xinu0726、nina03300 共用一台電腦，一起�
 
 | 組員 | 試玩報告 | 參與內容 |
 |---|---|---|
-| KikiChen8829 | [遊戲整合與操作改善](docs/playtests/KikiChen8829-keyboard-and-mouse.md) | 操作共用電腦、彙整試玩意見，回報 Enter 和空白鍵無反應，提出滑鼠操作需求。 |
+| KikiChen8829 | [遊戲整合與操作改善](docs/playtests/KikiChen8829-keyboard-and-mouse.md) | 負責專題統籌與遊戲整合，彙整組員回饋、安排功能修改順序，並試玩驗收各版成果。 |
 | shihhhhhan07 | [迷宮與關卡測試](docs/playtests/shihhhhhan07-maze-collision-and-timer.md) | 參與迷宮路線、關卡試玩與難度討論。 |
 | xinu0726 | [戰鬥與道具平衡](docs/playtests/xinu0726-combat-and-inventory.md) | 參與戰鬥試玩、道具效果與難易度討論。 |
 | nina03300 | [美術、動畫、介面與音效測試](docs/playtests/nina03300-windows-display-and-audio.md) | 參與畫面辨識度、介面操作、攻擊動畫及音效試玩與討論。 |
