@@ -1,6 +1,31 @@
-﻿#include <SFML/Graphics.hpp>
+﻿#include "Game.h"
+#include <SFML/Graphics.hpp>
+
 int main() {
-    sf::RenderWindow window(sf::VideoMode(960, 640), "Dungeon Quest");
-    window.clear();
-    window.display();
+    sf::RenderWindow window(sf::VideoMode(1040,640), L"Dungeon Quest：失落迷宮",
+                            sf::Style::Titlebar | sf::Style::Close);
+    window.setFramerateLimit(60);
+    Game game;
+    using K = sf::Keyboard;
+    while (window.isOpen()) {
+        sf::Event event;
+        while (window.pollEvent(event)) {
+            if (event.type == sf::Event::Closed) return 0;
+            if (event.type != sf::Event::KeyPressed) continue;
+            switch (event.key.code) {
+                case K::W: case K::Up:    game.move({0,-1}); break;
+                case K::S: case K::Down:  game.move({0,1}); break;
+                case K::A: case K::Left:  game.move({-1,0}); break;
+                case K::D: case K::Right: game.move({1,0}); break;
+                case K::Escape: return 0;
+                default: break;
+            }
+        }
+        window.clear(sf::Color(18,17,34));
+        sf::CircleShape token(15,8);
+        auto p = game.player().pos();
+        token.setPosition(25+p.x*40,25+p.y*40);
+        window.draw(token);
+        window.display();
+    }
 }
