@@ -1,7 +1,7 @@
 ﻿# 勇者是隻貓
 AOOP Final Project - Maze Exploration RPG
 
-[專題計畫書](PROJECT_PLAN.md) ｜ [設計決策、試玩紀錄與分工](DESIGN.md)
+[四人期末簡報與講稿（PowerPoint，13 頁）](https://github.com/KikiChen8829/AOOP-Dungeon-Quest/raw/refs/heads/main/docs/CatHero-AOOP.pptx) ｜ [專題計畫書](PROJECT_PLAN.md) ｜ [設計決策、試玩紀錄與分工](DESIGN.md)
 
 ## 組員與實際參與內容
 
