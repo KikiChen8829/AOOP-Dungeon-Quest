@@ -54,10 +54,11 @@ void UI::update() {
     walk.pop_front();
     auto level=game.level();
     auto items=game.items().size();
+    int fish=game.fishId();
     game.move({next.x-from.x,next.y-from.y});
     if (game.enemy() || game.level()!=level) walk.clear();
     if (level!=game.level()) impact.target=-1;
-    if (sound && (game.level()!=level || items!=game.items().size())) playCue(Cue::Treasure);
+    if (sound && (game.level()!=level || items!=game.items().size() || fish!=game.fishId())) playCue(Cue::Treasure);
 }
 bool UI::key(K::Key k) {
     walk.clear();
@@ -65,13 +66,15 @@ bool UI::key(K::Key k) {
     if (k==K::F2) { sound=!sound; enableAudio(sound); return true; }
     int hp=game.player().hp(), level=game.level();
     auto items=game.items().size();
-    bool swing=game.enemy() && screen==Screen::Play && (k==K::Space || k==K::G);
+    int fish=game.fishId();
+    bool swing=game.enemy() && screen==Screen::Play && (k==K::Space || k==K::G || (k==K::F && game.ready()));
     bool heavy=swing && game.danger();
     int previousHP=swing?game.enemy()->hp():0;
     if (swing) {
         impact.origin=game.player().pos();
         impact.target=game.targetId();
         impact.guard=k==K::G;
+        impact.claw=k==K::F;
     }
     if (screen==Screen::Title) {
         if (k==K::Escape) return false;
@@ -101,6 +104,7 @@ bool UI::key(K::Key k) {
             case K::A: case K::Left: game.move({-1,0}); break;
             case K::D: case K::Right: game.move({1,0}); break;
             case K::Space: game.fight(false); break;
+            case K::F: game.fight(false,true); break;
             case K::G: game.fight(true); break;
             case K::H: game.drink(); break;
             case K::I: screen=Screen::Bag; break;
@@ -118,9 +122,10 @@ bool UI::key(K::Key k) {
     } else if (screen!=Screen::Play || level!=game.level()) impact.target=-1;
     if (sound) {
         if (screen==Screen::Loss) playCue(Cue::Defeat);
-        else if (game.won() || level!=game.level() || items!=game.items().size()) playCue(Cue::Treasure);
+        else if (game.won() || level!=game.level() || items!=game.items().size() || fish!=game.fishId()) playCue(Cue::Treasure);
         else if (swing) {
             playCue(impact.guard?Cue::Block:Cue::Strike);
+            if (impact.claw) playCue(Cue::Chime);
             if (impact.taken) playCue(heavy?Cue::Heavy:Cue::Hurt);
             if (!game.enemy()) playCue(Cue::Finish);
         } else if (game.player().hp()>hp) playCue(Cue::Chime);
@@ -209,8 +214,8 @@ void UI::title() {
     sprite(Art::king,726,294+bob,8);
     sprite(Art::bat,348,234-bob,5);
     sprite(Art::bat,636,234+bob,5);
-    text(520,66,"喵喵迷宮大冒險",66,0xffacd2,true);
-    text(520,62,"喵喵迷宮大冒險",66,0x462567,true);
+    text(520,66,"勇者是隻貓",66,0xffacd2,true);
+    text(520,62,"勇者是隻貓",66,0x462567,true);
     box(363,168,314,57,0x45216e);
     box(373,162,294,67,0x45216e);
     text(520,170,"糖  果  城  堡",32,mint,true);
@@ -261,6 +266,17 @@ void UI::drawStrike() {
             int sx=x+int(r*std::cos(angle)),sy=y+int(r*std::sin(angle));
             box(sx-3,sy,8,2,i%2?mint:gold);
             box(sx,sy-3,2,8,0xfff4ff);
+        }
+    }
+    if (impact.claw && t<0.47f) {
+        for (int claw=-1;claw<=1;++claw) {
+            int head=int(t*48)-claw*2;
+            for (int j=0;j<12;++j) {
+                int k=head-j;
+                if (k<0 || k>14) continue;
+                box(x-20+k*3,y-20+k*3+claw*9,6,6,claw?rose:mint);
+                box(x-19+k*3,y-19+k*3+claw*9,3,3,0xffffff);
+            }
         }
     }
     if (impact.taken && t>0.18f && t<0.45f) {
@@ -314,6 +330,8 @@ void UI::world() {
     }
     for (Point p : walk) box(37+p.x*40,37+p.y*40,6,6,0x028f94);
     sprite(Art::gate,702,542);
+    int fish=game.fishId();
+    if (fish>=0) sprite(Art::fish,22+fish%19*40,22+fish/19*40-bob);
     for (auto [id,item] : game.items())
         sprite(item==Item::Chest?Art::chest:Art::bottle,22+id%19*40,22+id/19*40);
     for (auto& pair : game.monsters()) {
@@ -356,14 +374,23 @@ void UI::panel() {
     int left=game.secondsLeft();
     std::string time=to_string(left/60)+(left%60<10?":0":":")+to_string(left%60);
     text(900,219,"剩 "+time,19,left<=10?rose:gold);
-    box(818,267,184,2,0xb98cff);
+    if (game.ready() && game.enemy()) {
+        button(814,250,192,36,"F   貓爪連擊 ×3",K::F,rose);
+    } else {
+        text(818,255,game.ready()?"貓爪就緒":"揮劍蓄力",16,mint);
+        for (int i=0;i<3;++i) box(916+i*30,261,24,10,i<game.charge()?gold:0x805ba9);
+    }
     if (auto e=game.enemy()) {
         text(818,290,e->name(),22,rose);
         sprite(Art::star,965,286,3);
         text(818,330,"HP   "+to_string(e->hp())+" / "+to_string(e->maxHp()));
         box(818,363,184,6,0x43324b);
         box(818,363,184*e->hp()/e->maxHp(),6,rose);
-        text(818,375,game.danger()?"重擊！按 G 格擋":"普通攻擊",18,gold);
+        int hit=std::max(1,p.attack()-e->defense());
+        std::string hint=game.danger()?"重擊！按 G 格擋":"普通攻擊";
+        if (e->hp()<=hit) hint="一劍可擊敗！";
+        else if (game.ready() && e->hp()<=3*hit) hint="按 F 可擊敗！";
+        text(818,375,hint,17,gold);
         button(814,414,192,39,"Space    揮劍",K::Space,gold);
         button(814,460,192,39,game.danger()?"G    完全格擋":"G    格擋",K::G,mint);
     } else {
@@ -371,6 +398,7 @@ void UI::panel() {
         sprite(Art::chest,818,350);
         sprite(Art::bottle,880,350);
         sprite(Art::gate,944,350);
+        text(818,398,"小魚乾 +5 秒、滿能量",16,gold);
         text(818,433,"點地面或 WASD 移動",16);
         text(818,470,"碰觸敵人進入戰鬥",16,gray);
     }
@@ -394,8 +422,9 @@ void UI::draw() {
         text(190,230,"碰到敵人進入回合戰。按空白鍵攻擊，敵人蓄力時按 G 格擋。");
         text(190,285,"H 補 45 點生命，不消耗回合。I 查看背包。Esc 暫停。");
         text(190,340,"擊敗所有守衛，走到右下角出口。換層恢復 25 點生命並提升防禦。");
-        text(190,395,"第六層清怪後，在出口擊敗虛空之王。");
-        text(190,450,"滑鼠左鍵點地面自動行走，遇敵停下。點怪物揮劍，或點右側按鈕。",17,mint);
+        text(190,390,"揮劍三次或撿小魚乾，按 F 發動三倍傷害。小魚乾另加 5 秒。",17,gold);
+        text(190,420,"第六層清怪後，在出口擊敗虛空之王。",17);
+        text(190,463,"滑鼠左鍵點地面自動行走，遇敵停下。點怪物揮劍，或點右側按鈕。",17,mint);
         button(390,520,260,44,"Enter    返回主選單",K::Enter,gold);
         return;
     }

@@ -8,7 +8,7 @@
 #include <fstream>
 int main(int argc, char** argv) {
     if (argc==2 && std::string(argv[1])=="--audio-check") return audioCheck()?0:16;
-    sf::RenderWindow window(sf::VideoMode(1040,640), L"喵喵迷宮大冒險",
+    sf::RenderWindow window(sf::VideoMode(1040,640), L"勇者是隻貓",
                             sf::Style::Titlebar | sf::Style::Close);
     // This window has no text fields. Keep IME composition from consuming game keys.
     ImmAssociateContext(window.getSystemHandle(), nullptr);
@@ -69,12 +69,17 @@ int main(int argc, char** argv) {
             std::ifstream replay(result+".txt");
             if (!replay) return 7;
             char key;
-            bool boss=false, lastFloor=false;
+            bool boss=false, lastFloor=false, special=false;
             while (replay >> key) {
-                bool action=key=='X' || key=='G' || key=='H';
+                bool action=key=='F' || key=='X' || key=='G' || key=='H';
                 if (result=="win" && action) {
                     ui.draw();
-                    ui.click(850,key=='X'?430:key=='G'?480:530);
+                    ui.click(850,key=='F'?268:key=='X'?430:key=='G'?480:530);
+                    if (key=='F' && !special) {
+                        sf::sleep(sf::milliseconds(170));
+                        if (!save("claw.png")) return 18;
+                        special=true;
+                    }
                 } else ui.key(key=='X'?K::Space:static_cast<K::Key>(K::A+key-'A'));
                 if (!lastFloor && ui.playingFloor(6)) {
                     if (!save("floor6.png")) return 17;

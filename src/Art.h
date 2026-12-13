@@ -45,4 +45,8 @@ inline const char* sentinel[]={
 "...gggggg...","..gbbbbbbg..",".obwwbbbbbo.",".oboooooobo.",
 ".oboroorobo.",".obbboobbbo.","ggobbbbbbogg","gbbggrrggbbg",
 "gbbbgRRgbbbg","oggoggggoggo","..bbboobbb..","..ooo..ooo.."};
+inline const char* fish[]={
+"............","............",".....oo.....","...ooggoo..o",
+"..ogwwgggooG",".ogogwgggogG",".ogggwgggogG",
+"..oGGGGGGooG","...ooGGo...o",".....oo.....","............","............"};
 }

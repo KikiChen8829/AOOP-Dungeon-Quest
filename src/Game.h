@@ -16,6 +16,8 @@ class Game {
     void loadFloor();
     std::map<int,std::unique_ptr<Monster>> foes;
     int target = -1;
+    int fish = -1;
+    int energy = 0;
     Battle battle;
     std::map<int,Item> loot;
 public:
@@ -40,7 +42,10 @@ public:
     const auto& monsters() const { return foes; }
     const Monster* enemy() const { return target<0 ? nullptr : foes.at(target).get(); }
     bool danger() const { return enemy() && enemy()->charged(battle.turn()); }
-    void fight(bool guard);
+    int fishId() const { return fish; }
+    int charge() const { return energy; }
+    bool ready() const { return energy==3; }
+    void fight(bool guard, bool claw=false);
     const Map& map() const { return maze; }
     const Player& player() const { return hero; }
     void move(Point direction);

@@ -20,6 +20,7 @@ void Game::loadFloor() {
     // More guards and the final boss need additional time.
     constexpr int limits[]={45,50,55,60,65,80};
     remainingUs=limits[floorNo-1]*1000000;
+    energy=0;
     checkpoint=hero;
     target=-1;
     battle=Battle{};
@@ -40,6 +41,18 @@ void Game::loadFloor() {
         auto path=maze.path(hero.pos(),gate);
         loot[index(path.at(path.size()-2))]=Item::Potion;
     }
+    // Prefer a side passage away from the mandatory encounters.
+    fish=index(rooms[8]);
+    for (size_t i=8;i<rooms.size();++i) {
+        Point p=rooms[i];
+        int exits=0;
+        for (Point d : {Point{0,1},{0,-1},{1,0},{-1,0}})
+            if (maze.open(p+d)) ++exits;
+        if (exits==1 && maze.path({1,1},p).size()>=6) {
+            fish=index(p);
+            break;
+        }
+    }
     int guards=2+floorNo/2+(floorNo>=5);
     for (int i=0;i<guards;++i) {
         auto& slot=foes[index(rooms[i+2])];
@@ -51,9 +64,11 @@ void Game::loadFloor() {
             slot=std::make_unique<Monster>(20+6*floorNo,7+2*floorNo,floorNo);
     }
 }
-void Game::fight(bool guard) {
-    if (!enemy() || lost()) return;
-    battle.play(hero, *foes.at(target), guard);
+void Game::fight(bool guard, bool claw) {
+    if (!enemy() || lost() || (claw && (!ready() || guard))) return;
+    if (claw) energy=0;
+    else if (!guard) energy=std::min(3,energy+1);
+    battle.play(hero, *foes.at(target), guard, claw);
     if (!enemy()->alive()) {
         if (floorNo==6 && target==index(gate)) cleared=true;
         foes.erase(target);
@@ -83,6 +98,12 @@ void Game::move(Point direction) {
         return;
     }
     hero.moveTo(p);
+    if (index(p)==fish) {
+        fish=-1;
+        energy=3;
+        remainingUs+=5000000;
+        notice="小魚乾！+5 秒，滿能量";
+    }
     if (p == gate) notice = "出口封印中，請先清怪";
     auto it = loot.find(index(p));
     if (it != loot.end()) {

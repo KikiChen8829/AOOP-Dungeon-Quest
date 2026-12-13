@@ -20,7 +20,7 @@ class UI {
         sf::Clock timer;
         Point origin{0,0};
         int target=-1, dealt=0, taken=0;
-        bool guard=false;
+        bool guard=false, claw=false;
     } impact;
     void drawStrike();
     bool sound;
