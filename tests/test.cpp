@@ -82,7 +82,7 @@ void runCampaign(bool careful) {
         if (level==game.level() && game.items().size()<itemCount)
             assert(game.player().inventory().potions()==before+1);
         if (level!=game.level()) {
-            constexpr int limits[]={45,50,55,60,65,80};
+            constexpr int limits[]={50,55,60,65,70,85};
             assert(game.secondsLeft()==limits[game.level()-1]);
             entry=game.player();
             if (game.level()==6) {
@@ -91,10 +91,10 @@ void runCampaign(bool careful) {
                 auto road=game.map().path(entry.pos(),Game::gate);
                 auto supply=Game::index(road.at(road.size()-2));
                 assert(loot.at(supply)==Item::Potion && !game.monsters().count(supply));
-                game.elapse(81000000);
+                game.elapse(86000000);
                 assert(game.expired());
                 game.retryFloor();
-                assert(game.items()==loot && game.secondsLeft()==80);
+                assert(game.items()==loot && game.secondsLeft()==85);
                 assert(game.player().inventory().potions()==entry.inventory().potions());
             }
             assert(game.level()==level+1 && game.player().defense()==3+level);
@@ -123,14 +123,14 @@ void runCampaign(bool careful) {
 }
 int main() {
     Game timed;
-    timed.elapse(44999999);
+    timed.elapse(49999999);
     assert(!timed.lost() && timed.secondsLeft()==1);
     timed.elapse(1);
     assert(timed.expired() && timed.lost() && timed.player().alive());
     timed.move({0,1});
     assert((timed.player().pos()==Point{1,1}));
     timed.retryFloor();
-    assert(!timed.lost() && timed.secondsLeft()==45);
+    assert(!timed.lost() && timed.secondsLeft()==50);
     Game bonus;
     for (char key : route(bonus,bonus.fishId())) {
         while (bonus.enemy()) bonus.fight(false);
@@ -140,10 +140,10 @@ int main() {
             if (!bonus.enemy()) bonus.move({(key=='D')-(key=='A'),(key=='S')-(key=='W')});
         }
     }
-    assert(bonus.ready() && bonus.secondsLeft()==50 && bonus.fishId()<0);
-    bonus.elapse(51000000);
+    assert(bonus.ready() && bonus.secondsLeft()==55 && bonus.fishId()<0);
+    bonus.elapse(55000000);
     bonus.retryFloor();
-    assert(!bonus.ready() && bonus.fishId()>=0 && bonus.secondsLeft()==45);
+    assert(!bonus.ready() && bonus.fishId()>=0 && bonus.secondsLeft()==50);
     runCampaign(true);
     runCampaign(false);
     Player hero;

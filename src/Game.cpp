@@ -18,7 +18,7 @@ void Game::retryFloor() {
 
 void Game::loadFloor() {
     // More guards and the final boss need additional time.
-    constexpr int limits[]={45,50,55,60,65,80};
+    constexpr int limits[]={50,55,60,65,70,85};
     remainingUs=limits[floorNo-1]*1000000;
     energy=0;
     checkpoint=hero;
@@ -102,7 +102,7 @@ void Game::move(Point direction) {
         fish=-1;
         energy=3;
         remainingUs+=5000000;
-        notice="小魚乾！+5 秒，滿能量";
+        notice="+5 秒！戰鬥按 F 連擊";
     }
     if (p == gate) notice = "出口封印中，請先清怪";
     auto it = loot.find(index(p));
