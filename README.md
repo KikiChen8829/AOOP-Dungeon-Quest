@@ -1,18 +1,18 @@
 ﻿# 勇者是隻貓
 AOOP Final Project - Maze Exploration RPG
 
-[設計決策、試玩紀錄與後續分工](DESIGN.md)
+[設計決策、試玩紀錄與分工](DESIGN.md)
 
 ## 組員與實際參與內容
 
-| GitHub 帳號 | 已確認的參與內容 |
-|---|---|
-| KikiChen8829 | **專題主要負責人**。主導整體開發，負責共用電腦的操作、彙整組員意見、決定功能優先順序，以及試玩與驗收各版成果 |
-| shihhhhhan07 | 共同規劃遊戲功能、試玩與討論難易度 |
-| xinu0726 | 共同規劃遊戲功能、試玩與討論難易度 |
-| nina03300 | 共同規劃遊戲功能、試玩與討論難易度 |
+| 組員 | 試玩報告 | 參與內容 |
+|---|---|---|
+| KikiChen8829 | [遊戲整合與操作改善](docs/playtests/KikiChen8829-keyboard-and-mouse.md) | 操作共用電腦、彙整試玩意見，回報 Enter 和空白鍵無反應，提出滑鼠操作需求。 |
+| shihhhhhan07 | [迷宮與關卡測試](docs/playtests/shihhhhhan07-maze-collision-and-timer.md) | 參與迷宮路線、關卡試玩與難度討論。 |
+| xinu0726 | [戰鬥與道具平衡](docs/playtests/xinu0726-combat-and-inventory.md) | 參與戰鬥試玩、道具效果與難易度討論。 |
+| nina03300 | [美術、動畫、介面與音效測試](docs/playtests/nina03300-windows-display-and-audio.md) | 參與畫面辨識度、介面操作、攻擊動畫及音效試玩與討論。 |
 
-團隊討論也涵蓋視覺效果、音效與動畫。程式實作與自動測試的 AI 協助範圍見文末。下一輪測試分工另列於 [設計與試玩紀錄](DESIGN.md)。
+四位組員共用一台電腦，一起規劃功能、試玩並討論難度。各份報告分別列出組員參與內容與 Codex 複驗結果。
 
 ## 遊戲介紹
 
@@ -123,4 +123,4 @@ Pop-Location
 
 第六關另有超時重試測試，檢查藥水位置、背包及秒數還原。
 
-初版由 Codex 依課程專題規格協助實作及自動測試。AI 獨立完成的提交以 Codex 標記。KikiChen8829 提出遊戲需求、參與試玩並回報鍵盤問題。後續分工與已確認的貢獻分開記錄。
+初版由 Codex 依課程專題規格協助實作及自動測試。AI 獨立完成的提交以 Codex 標記。KikiChen8829 提出遊戲需求、參與試玩並回報鍵盤問題。

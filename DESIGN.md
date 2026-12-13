@@ -1,6 +1,6 @@
 ﻿# 勇者是隻貓｜設計決策與試玩紀錄
 
-**KikiChen8829 主導專題從規劃到試玩的整體開發。** 四位組員共同討論時，由 KikiChen8829 操作共用電腦，彙整需求、決定修改順序並試玩驗收。例如，KikiChen8829 回報鍵盤無反應後，要求修正輸入問題並加入滑鼠操作，之後再依試玩結果調整重試方式、難度與畫面。Codex 依這些需求撰寫程式、執行編譯與自動測試，並整理本文件。
+四位組員共同討論時，由 KikiChen8829 操作共用電腦，彙整需求、決定修改順序並試玩驗收。例如，KikiChen8829 回報鍵盤無反應後，要求修正輸入問題並加入滑鼠操作，之後再依試玩結果調整重試方式、難度與畫面。Codex 依這些需求撰寫程式、執行編譯與自動測試，並整理本文件。
 
 | KikiChen8829 彙整的需求與試玩回饋 | 對應實作 | 驗證方式 |
 |---|---|---|
@@ -36,15 +36,15 @@ KikiChen8829、shihhhhhan07、xinu0726、nina03300 共用一台電腦，一起�
 - 戰鬥時，敵人準備重擊而且能一劍擊敗時，先揮劍就能結束戰鬥。若無法一擊擊敗，按 G 可擋下重擊，雙方都不扣血。
 - 戰敗時，重試會恢復本層起始狀態。玩家可以改變拿寶箱、補血和交戰的順序，無須重跑前面關卡。
 
-四人共同署名涵蓋本節的玩法規劃與試玩回饋。Codex 整理版本數值與說明，並負責 AI 實作和自動測試。下方測試表保留給下一輪實測使用。
+四人共同署名涵蓋本節的玩法規劃與試玩回饋。Codex 整理版本數值與說明，並負責 AI 實作和自動測試。
 
-## 下一輪團隊分工
+## 開發期間的分工與測試成果
 
-以下為預定工作。尚未執行的項目不列為已完成貢獻。每位組員實測後可在自己的紀錄檔填入測試日期、版本、Windows 環境、實際結果與問題重現步驟，再由本人提交。若尚未測試，請保留待測狀態。
-
-| 負責人 | 預定工作與驗收重點 | 建議紀錄檔與英文 Commit 訊息 |
+| 組員 | 試玩報告 | 參與內容 |
 |---|---|---|
-| KikiChen8829 | 整合試玩回饋，確認鍵盤、滑鼠與難度調整後的體驗 | [鍵盤與滑鼠操作](docs/playtests/KikiChen8829-keyboard-and-mouse.md) — Record keyboard and mouse playtest feedback |
-| shihhhhhan07 | 逐關記錄起始秒數和剩餘時間，檢查碰牆、切換視窗停表及超時後按 R 是否恢復本關 | [迷宮碰撞與倒數計時](docs/playtests/shihhhhhan07-maze-collision-and-timer.md) — Verify maze collision, timers and floor retries |
-| xinu0726 | 記錄普通攻擊、重擊格擋前後的雙方 HP，測試滿血喝藥不扣瓶數、小魚乾加 5 秒、F 消耗能量 | [戰鬥與背包](docs/playtests/xinu0726-combat-and-inventory.md) — Verify combat damage and inventory behavior |
-| nina03300 | 在另一台 Windows 電腦解壓啟動，記錄縮放比例、中文字型、按鈕位置、背景音樂與 F2 靜音結果 | [Windows 啟動、畫面與音效](docs/playtests/nina03300-windows-display-and-audio.md) — Test Windows launch, display scaling and audio |
+| KikiChen8829 | [遊戲整合與操作改善](docs/playtests/KikiChen8829-keyboard-and-mouse.md) | 操作共用電腦、彙整試玩意見，回報 Enter 和空白鍵無反應，提出滑鼠操作需求。 |
+| shihhhhhan07 | [迷宮與關卡測試](docs/playtests/shihhhhhan07-maze-collision-and-timer.md) | 參與迷宮路線、關卡試玩與難度討論。 |
+| xinu0726 | [戰鬥與道具平衡](docs/playtests/xinu0726-combat-and-inventory.md) | 參與戰鬥試玩、道具效果與難易度討論。 |
+| nina03300 | [美術、動畫、介面與音效測試](docs/playtests/nina03300-windows-display-and-audio.md) | 參與畫面辨識度、介面操作、攻擊動畫及音效試玩與討論。 |
+
+各份報告的共同署名對應開發期間的設計與試玩貢獻。Codex 整理文件並在 v1.0.0 複驗，模擬時間與戰鬥數據均來自程式測試。
