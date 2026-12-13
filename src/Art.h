@@ -2,13 +2,21 @@
 // Original 12-pixel sprites. Dots are transparent.
 namespace Art {
 inline const char* knight[]={
-"....rrRRR...","...rRRR..R..","..owwww.....",".owwwbbbo..w",
-".owbbbbbbo.w",".obooooobo.b",".obomomobo.b","..bbbbbb..b.",
-".RrrRRrr.ggg","Rrbbgbbbo.g.","R.obboobo...","..ooo.ooo..."};
+".ww....ww...","wrwwwwwwrw..","wwwwwwwwww.m","wwwowwowww.w",
+"wwpowwopww.w","wwwwrrwwww.m",".wwwwwwww..m","..rrrgrrrrrg",
+".rmmmgmmmggg","r.wmmmmww..g","..wpwwpw....","..RR..RR...."};
 inline const char* slime[]={
-"............","............",".....oo.....","...oovvoo...",
-"..ovwwvvvo..",".ovwvvvvvvo.",".ovvovvovvo.",".ovvovvovvo.",
-"ovvvvvvvvvvo","ovvVvvvvVvvo","oVVVVVVVVVVo",".oooooooooo."};
+"....m..m....",".....mm.....","....oppo....","..oppwwppo..",
+".opwwpppppo.",".oppppppppo.","oppooppooppo","oppooppooppo",
+"oprrpppprrpo","oppppooppppo",".oRRRRRRRRo.","..oooooooo.."};
+inline const char* star[]={
+".....gg.....",".....gg.....","....gwwg....","gggggwwggggg",
+".gwwwwwwwwg.","..gwwwwwwg..","...gwwwwg...","..ggwwwwgg..",
+"..gwwggwwg..",".gggg..gggg.",".gg......gg.","............"};
+inline const char* heart[]={
+"............","..rrr..rrr..",".rpwprrpppr.","rpwwpppppppr",
+"rpwppppppppr","rppppppppppr",".rppppppppr.","..rppppppr..",
+"...rppppr...","....rppr....",".....rr.....","............"};
 inline const char* king[]={
 "g....gg....g","og..grrg..go","ogg.gggg.ggo",".oggggggggo.",
 ".VoVVVVVVoV.",".VowroorwoV.","..VooooooV..",".ggVVrrVVgg.",
@@ -31,7 +39,7 @@ inline const char* torch[]={
 "....GGG.....","....GtG.....","....GtG.....","....GGG....."};
 inline const char* bat[]={
 "............","o..o....o..o","bo.oo..oo.ob","bboVooooVobb",
-"bbbbVVVVbbbb","bVborrrrobVb","V.ooVwwVoo.V","..V.oooo.V..",
+"bbbbVVVVbbbb","bVboppppobVb","V.ooVwwVoo.V","..V.oooo.V..",
 "....V..V....","............","............","............"};
 inline const char* sentinel[]={
 "...gggggg...","..gbbbbbbg..",".obwwbbbbbo.",".oboooooobo.",

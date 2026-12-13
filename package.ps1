@@ -1,7 +1,7 @@
 ﻿$ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 & ./build.ps1 -Test -Preview
-$dest = 'build/portable'
+$dest = 'build/candy'
 New-Item -ItemType Directory -Force $dest | Out-Null
 $files = @('DungeonQuest.exe','libgcc_s_seh-1.dll','libstdc++-6.dll','libwinpthread-1.dll',
            'openal32.dll','sfml-audio-2.dll','sfml-graphics-2.dll','sfml-system-2.dll','sfml-window-2.dll')

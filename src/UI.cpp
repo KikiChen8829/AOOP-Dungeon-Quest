@@ -1,9 +1,10 @@
-﻿#include "Sound.h"
+﻿#include <cmath>
+#include "Sound.h"
 #include "Art.h"
 #include "UI.h"
 using K = sf::Keyboard;
 using std::to_string;
-constexpr unsigned gold=0xffcf73, mint=0x68efca, rose=0xff767d, gray=0xaaa7c5;
+constexpr unsigned gold=0xffdf58, mint=0x64ffe0, rose=0xff82ab, gray=0xe1c5ff;
 
 UI::UI(sf::RenderTarget& target,bool audio) : out(target), sound(audio) {
     if (sound) enableAudio(true);
@@ -14,9 +15,12 @@ void UI::button(int x,int y,int w,int h,std::string label,K::Key action,unsigned
     sf::IntRect area(x,y,w,h);
     buttons.push_back({area,action});
     bool over=area.contains(cursor);
-    box(x,y,w,h,over?0xfff6db:color);
-    box(x+2,y+2,w-4,h-4,over?0x484063:0x28243f);
-    text(x+w/2,y+h/2-12,label,h>48?21:16,over?0xffffff:color,true);
+    box(x+5,y+5,w-10,h,0x1d1237);
+    box(x+4,y,w-8,h,color);
+    box(x,y+4,w,h-8,color);
+    box(x+5,y+3,w-10,h-6,over?0xfff8ea:0x493072);
+    box(x+3,y+5,w-6,h-10,over?0xfff8ea:0x493072);
+    text(x+w/2,y+h/2-12,label,h>48?21:16,over?0x382258:color,true);
 }
 bool UI::click(int x,int y) {
     walk.clear();
@@ -141,9 +145,9 @@ void UI::text(int x,int y,std::string s,int size,unsigned rgb,bool center) {
     out.draw(line);
 }
 void UI::sprite(const char* const* rows,int x,int y,int scale) {
-    const std::string keys="owbgrRGtmvV";
-    const unsigned colors[]={0x0c0b19,0xfff6db,0x93a6c8,gold,0xff534d,0x942845,
-                             0xaa592d,0x743832,mint,0xd485ff,0x7745ac};
+    const std::string keys="owbgrRGtmvVp";
+    const unsigned colors[]={0x241542,0xfffaf4,0x79caff,gold,0xff4987,0xd22a76,
+                             0xf68c38,0xaf505a,mint,0xff98eb,0x9c5ae7,0xffa6d9};
     for (int j=0;j<12;j++)
         for (int i=0;i<12;i++) {
             auto k=keys.find(rows[j][i]);
@@ -155,35 +159,58 @@ void UI::sprite(const char* const* rows,int x,int y,int scale) {
 }
 
 void UI::title() {
-    // Moonlit battlements behind the entrance.
-    for (int i=0;i<10;i++) box(0,i*42,1040,42,0x141129+i*0x030306);
-    for (int i=1;i<96;i++)
-        box(i*127%1040,i*i*13%350,3,3,i%3?0x716789:gold);
+    float time=clock.getElapsedTime().asSeconds();
+    int bob=int(4*std::sin(time*3));
+    // Layered dusk sky and candy-striped towers.
+    for (int i=0;i<16;i++) box(0,i*26,1040,26,0x5638a5+i*0x0a0404);
+    for (int i=1;i<64;i++) {
+        int x=i*127%1040,y=i*i*13%334;
+        int r=(i+int(time*3))%6==0?5:2;
+        box(x-r,y,2*r+2,2,0xffebbb);
+        box(x,y-r,2,2*r+2,0xffebbb);
+    }
     for (int side : {0,1}) {
-        for (int i=0;i<7;i++) {
-            int x=side?960-i*74:i*74;
-            int y=175+(i*43)%70+i*32;
-            box(x,y,80,340,0x121021);
-            for (int j=0;j<3;j++) box(x+j*30,y-15,19,16,0x121021);
-            box(x+32,y+30,10,26,0x694357);
+        int x=side?881:47;
+        for (int i=0;i<4;++i) {
+            int cx=side?810+i*56:42+i*56;
+            box(cx,212+i%2*14,90,24,0xffc5eb);
+            box(cx+17,200+i%2*14,48,12,0xffdef1);
         }
-    }
-    box(0,408,1040,232,0x100e1e);
-    for (int i=0;i<5;++i) {
-        box(334-i*40,408+i*42,372+i*80,4,0x332942);
-        for (int x : {110,852}) {
-            box(x,354+i*43,78,40,0x332e49);
-            box(x,354+i*43,78,6,0x5b5271);
+        box(x,207,112,208,0x8050bb);
+        for (int i=0;i<6;++i) {
+            box(x,227+32*i,112,5,0x663da6);
+            box(x+12+i%2*56,211+32*i,5,16,0x663da6);
         }
+        for (int i=0;i<10;++i)
+            box(x+50-7*i,99+i*11,12+i*14,11,i%2?0xff5aa7:0xff9abe);
+        box(x-16,204,144,12,0xffe3f5);
+        sprite(Art::star,x+32,58+bob,4);
+        sprite(Art::heart,x+32,254-bob,4);
     }
-    int t=int(clock.getElapsedTime().asSeconds()*3)%2;
-    for (int x : {113,855}) sprite(Art::torch,x,282+t*3,6);
-    sprite(Art::knight,472,295-t*3,8);
-    sprite(Art::slime,230,342+t*3,5);
-    sprite(Art::king,741,330-t*3,6);
-    text(520,87,"DUNGEON QUEST",62,0x100c1f,true);
-    text(520,81,"DUNGEON QUEST",62,gold,true);
-    text(520,177,"失  落  迷  宮",32,mint,true);
+    box(0,398,1040,242,0x322054);
+    box(0,392,1040,10,0x78ffe1);
+    for (int i=0;i<26;++i) {
+        box(40*i,402,39,9,0x40b6d2);
+        box(40*i+8,411,20,5,0x40b6d2);
+        box(40*i+12,416,12,4,0x40b6d2);
+    }
+    for (int x : {80,928}) {
+        sprite(Art::star,x,510+bob,3);
+        sprite(Art::heart,x,447-bob,3);
+    }
+    sprite(Art::knight,460,270+bob,10);
+    sprite(Art::slime,234,306-bob,7);
+    sprite(Art::king,726,294+bob,8);
+    sprite(Art::bat,348,234-bob,5);
+    sprite(Art::bat,636,234+bob,5);
+    text(520,74,"DUNGEON QUEST",66,0x302055,true);
+    text(520,67,"DUNGEON QUEST",66,0xf7559e,true);
+    text(520,61,"DUNGEON QUEST",66,0xfff6b1,true);
+    box(363,168,314,57,0x45216e);
+    box(373,162,294,67,0x45216e);
+    text(520,170,"失  落  迷  宮",32,mint,true);
+    sprite(Art::star,380,184,2);
+    sprite(Art::star,636,184,2);
     button(374,453,292,54,"Enter    開始冒險",K::Enter,gold);
     button(303,538,158,42,"F1   操作說明",K::F1,mint);
     button(473,538,126,42,sound?"F2   靜音":"F2   開聲",K::F2,gray);
@@ -214,36 +241,69 @@ void UI::drawStrike() {
                 box(px+4*i,py+19-2*std::abs(i),4,4,mint);
         }
     }
+    // A curved blade trail, impact sparks and a delayed enemy swipe.
+    if (impact.dealt && t<0.41f) {
+        float phase=t/0.41f;
+        for (int i=0;i<14;++i) {
+            float angle=-2.8f+phase*5.6f-0.13f*i;
+            int size=std::max(2,8-i/2);
+            box(x+int(23*std::cos(angle)),y+int(19*std::sin(angle)),
+                size,size,i<4?0xfffeed:i<9?gold:rose);
+        }
+        for (int i=0;i<8;++i) {
+            float angle=i*0.7854f;
+            int r=int(phase*35);
+            int sx=x+int(r*std::cos(angle)),sy=y+int(r*std::sin(angle));
+            box(sx-3,sy,8,2,i%2?mint:gold);
+            box(sx,sy-3,2,8,0xfff4ff);
+        }
+    }
+    if (impact.taken && t>0.18f && t<0.45f) {
+        int sweep=int((t-0.18f)*100);
+        for (int i=0;i<3;++i)
+            for (int j=0;j<6;++j)
+                box(px+10-sweep+j+5*i,py-15+sweep-j+3*i,4,4,j<2?0xffffff:rose);
+    }
+    if (impact.guard && t<0.5f) {
+        int r=17+int(t*20);
+        for (int i=0;i<28;++i) {
+            float a=i*0.2244f;
+            box(px+int(r*std::cos(a)),py+int(r*std::sin(a)),4,4,i%2?mint:0xe1ffff);
+        }
+        if (!impact.taken) text(px,py-43,"擋下！",14,mint,true);
+    }
     auto number=[&](int cx,int cy,int amount,unsigned color) {
         if (!amount) return;
         std::string label="-"+to_string(amount);
         int top=cy-25-int(t*29);
-        text(cx+1,top+2,label,18,0x110f20,true);
+        text(cx+1,top+2,label,18,0x261842,true);
         text(cx,top,label,18,color,true);
     };
     number(x,y,impact.dealt,tint);
     number(px,py,impact.taken,rose);
 }
 void UI::world() {
-    const unsigned stone[]={0x474767,0x39576a,0x405e58,0x624455,0x51416d,0x713e49};
+    const unsigned stone[]={0x9066cf,0x488fc6,0x319e93,0xc36496,0x6265c3,0xc35379};
     unsigned base=stone[game.level()-1];
     int bob=int(clock.getElapsedTime().asSeconds()*3)%2*3;
     for (int j=0;j<Map::height;++j) {
         for (int i=0;i<Map::width;++i) {
             int x=20+i*40, y=20+j*40, seed=(i*17+j*11+i*j)%9;
             if (!game.map().open({i,j})) {
-                box(x,y,39,37,base);
-                box(x,y,39,4,base+0x262639);
-                box(x,y+17,39,3,0x201c34);
-                box(x+24,y,3,18,0x201c34);
-                box(x+8,y+20,3,17,0x201c34);
-                box(x,y+32,39,5,base-0x14141a);
-                if (seed<3) box(x+13,y+6,6,3,base+0x11111b);
+                box(x+2,y+3,36,35,base-0x201b2a);
+                box(x,y+5,40,26,base);
+                box(x+3,y+2,34,32,base);
+                box(x+4,y+2,32,5,base+0x263027);
+                box(x+6,y+6,9,4,0xffdfff);
+                if (seed==1 || seed==3) {
+                    box(x+25,y+18,3,11,base+0x22202a);
+                    box(x+21,y+22,11,3,base+0x22202a);
+                }
                 if ((i==0 || i==18) && j==7) sprite(Art::torch,x+2,y-bob);
             } else {
-                box(x,y,39,39,seed%2?0x211e32:0x252236);
-                box(x+6+seed*2,y+24,6,3,0x332e45);
-                if (!game.map().open({i,j-1})) box(x,y,40,6,0x171427);
+                box(x,y,39,39,seed%2?0x322451:0x372856);
+                box(x+6+seed*2,y+24,6,3,0x51406d);
+                if (!game.map().open({i,j-1})) box(x,y,40,6,0x231638);
             }
         }
     }
@@ -258,7 +318,12 @@ void UI::world() {
         auto pixels=dynamic_cast<Boss*>(foe)?Art::king:
                     dynamic_cast<Sentinel*>(foe)?Art::sentinel:
                     dynamic_cast<Bat*>(foe)?Art::bat:Art::slime;
+        float hitTime=impact.timer.getElapsedTime().asSeconds();
+        if (id==impact.target && impact.dealt && hitTime<0.25f)
+            x+=int(5*std::sin(65*hitTime));
         sprite(pixels,x,y-bob);
+        if (foe==game.enemy() && game.danger())
+            text(x+18,y-22,"!",19,gold,true);
     }
     Point p=game.player().pos();
     box(22+p.x*40,57+p.y*40,36,3,mint);
@@ -274,8 +339,9 @@ void UI::world() {
 }
 void UI::panel() {
     const auto& p=game.player();
-    box(800,20,220,600,0x211f36);
+    box(800,20,220,600,0x3c2567);
     text(818,38,"FLOOR  0"+to_string(game.level())+"  /  06",22,gold);
+    sprite(Art::heart,965,82,3);
     text(818,86,"HP   "+to_string(p.hp())+" / 100",18);
     box(818,118,184,10,0x43324b);
     box(818,118,184*p.hp()/100,10,rose);
@@ -285,9 +351,10 @@ void UI::panel() {
     int left=game.secondsLeft();
     std::string time=to_string(left/60)+(left%60<10?":0":":")+to_string(left%60);
     text(900,219,"剩 "+time,19,left<=10?rose:gold);
-    box(818,267,184,2,0x494361);
+    box(818,267,184,2,0xb98cff);
     if (auto e=game.enemy()) {
         text(818,290,e->name(),22,rose);
+        sprite(Art::star,965,286,3);
         text(818,330,"HP   "+to_string(e->hp())+" / "+to_string(e->maxHp()));
         box(818,363,184,6,0x43324b);
         box(818,363,184*e->hp()/e->maxHp(),6,rose);
@@ -331,7 +398,7 @@ void UI::draw() {
     if (screen==Screen::Play) return;
     buttons.clear(); // A modal blocks all controls behind it.
     box(135,180,530,280,gold);
-    box(138,183,524,274,0x171527);
+    box(138,183,524,274,0x392259);
     if (screen==Screen::Bag) {
         auto& bag=game.player().inventory();
         text(400,210,"冒險背包",28,gold,true);
