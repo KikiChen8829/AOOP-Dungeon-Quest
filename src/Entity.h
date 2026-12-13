@@ -1,0 +1,39 @@
+﻿#pragma once
+struct Point {
+    int x, y;
+    bool operator==(Point p) const { return x == p.x && y == p.y; }
+    Point operator+(Point p) const { return {x+p.x, y+p.y}; }
+};
+
+class Entity {
+    int health, maximum;
+protected:
+    int power, armor;
+    Entity(int hp, int atk, int def);
+public:
+    virtual ~Entity() = default;
+    virtual const char* name() const = 0;
+    int hp() const { return health; }
+    int maxHp() const { return maximum; }
+    int attack() const { return power; }
+    int defense() const { return armor; }
+    bool alive() const { return health > 0; }
+    void damage(int amount);
+    void heal(int amount);
+};
+
+class Player : public Entity {
+    Point position{1,1};
+public:
+    Player() : Entity(100, 12, 3) {}
+    const char* name() const override { return "Knight"; }
+    Point pos() const { return position; }
+    void moveTo(Point p) { position = p; }
+};
+
+class Monster : public Entity {
+public:
+    Monster(int hp, int atk, int def) : Entity(hp, atk, def) {}
+    const char* name() const override { return "Slime"; }
+    virtual bool charged(int turn) const { return turn % 3 == 0; }
+};

@@ -1,7 +1,12 @@
-﻿#include <SFML/Graphics.hpp>
+﻿#include "Entity.h"
 #include <cassert>
 int main() {
-    sf::Image image;
-    image.create(8, 8, sf::Color::Red);
-    assert(image.getPixel(4, 4) == sf::Color::Red);
+    Player hero;
+    Monster slime(12,5,1);
+    Entity& enemy = slime;
+    enemy.damage(50);
+    assert(!enemy.alive() && enemy.hp() == 0);
+    hero.damage(5);
+    hero.heal(20);
+    assert(hero.hp() == 100);
 }
