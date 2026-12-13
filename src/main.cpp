@@ -69,13 +69,17 @@ int main(int argc, char** argv) {
             std::ifstream replay(result+".txt");
             if (!replay) return 7;
             char key;
-            bool boss=false;
+            bool boss=false, lastFloor=false;
             while (replay >> key) {
                 bool action=key=='X' || key=='G' || key=='H';
                 if (result=="win" && action) {
                     ui.draw();
                     ui.click(850,key=='X'?430:key=='G'?480:530);
                 } else ui.key(key=='X'?K::Space:static_cast<K::Key>(K::A+key-'A'));
+                if (!lastFloor && ui.playingFloor(6)) {
+                    if (!save("floor6.png")) return 17;
+                    lastFloor=true;
+                }
                 if (ui.facingBoss() && !boss) {
                     boss=true;
                     if (!save("boss.png")) return 8;

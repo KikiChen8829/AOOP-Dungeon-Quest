@@ -35,6 +35,11 @@ void Game::loadFloor() {
     std::shuffle(rooms.begin(),rooms.end(),rng);
     loot[index(rooms[0])] = Item::Chest;
     loot[index(rooms[1])] = Item::Potion;
+    if (floorNo==6) {
+        // Guards and chests occupy odd-coordinate rooms. This corridor is always free.
+        auto path=maze.path(hero.pos(),gate);
+        loot[index(path.at(path.size()-2))]=Item::Potion;
+    }
     int guards=2+floorNo/2+(floorNo>=5);
     for (int i=0;i<guards;++i) {
         auto& slot=foes[index(rooms[i+2])];

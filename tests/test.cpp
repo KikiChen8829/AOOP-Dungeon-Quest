@@ -49,6 +49,8 @@ void runCampaign(bool careful) {
             continue;
         }
         int goal=Game::index(Game::gate);
+        auto before=game.player().inventory().potions();
+        auto itemCount=game.items().size();
         if (!game.items().empty()) {
             goal=game.items().begin()->first;
             for (auto [id,item] : game.items()) if (item==Item::Chest) goal=id;
@@ -66,10 +68,24 @@ void runCampaign(bool careful) {
         int level=game.level();
         int left=game.secondsLeft();
         game.move({(key=='D')-(key=='A'),(key=='S')-(key=='W')});
+        if (level==game.level() && game.items().size()<itemCount)
+            assert(game.player().inventory().potions()==before+1);
         if (level!=game.level()) {
             constexpr int limits[]={45,50,55,60,65,80};
             assert(game.secondsLeft()==limits[game.level()-1]);
             entry=game.player();
+            if (game.level()==6) {
+                const auto loot=game.items();
+                assert(loot.size()==3);
+                auto road=game.map().path(entry.pos(),Game::gate);
+                auto supply=Game::index(road.at(road.size()-2));
+                assert(loot.at(supply)==Item::Potion && !game.monsters().count(supply));
+                game.elapse(81000000);
+                assert(game.expired());
+                game.retryFloor();
+                assert(game.items()==loot && game.secondsLeft()==80);
+                assert(game.player().inventory().potions()==entry.inventory().potions());
+            }
             assert(game.level()==level+1 && game.player().defense()==3+level);
             std::cout << "Floor " << level << " remaining " << left << "s HP " << game.player().hp() << std::endl;
         }
@@ -77,6 +93,7 @@ void runCampaign(bool careful) {
     std::cout << "Floor " << game.level() << " remaining " << game.secondsLeft() << "s HP " << game.player().hp()
               << " fights " << fights << " sword " << game.player().inventory().weapon() << std::endl;
     if (careful) {
+        assert(game.items().empty());
         assert(game.won() && game.level()==6 && fights==24);
         assert(game.player().inventory().weapon()==6);
     } else {
