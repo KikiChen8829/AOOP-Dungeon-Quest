@@ -1,4 +1,4 @@
-﻿#include "Game.h"
+#include "Game.h"
 #include "Entity.h"
 #include <cassert>
 #include <queue>
@@ -121,7 +121,39 @@ void runCampaign(bool careful) {
         std::cout << "Retry floor " << floor << " HP " << p.hp() << " sword " << p.inventory().weapon() << std::endl;
     }
 }
+void testFirstEncounter() {
+    Game game;
+    game.drink();
+    assert(game.player().inventory().potions()==2);
+    // Follow the first floor's south corridor to the slime.
+    for (int i=0; i<4; ++i) game.move({0,1});
+    assert(game.enemy() && game.enemy()->hp()==26);
+    game.fight(false,true); // No energy yet; this must not spend a turn.
+    assert(game.enemy()->hp()==26 && game.player().hp()==100 && !game.charge());
+    game.fight(false);
+    assert(game.enemy()->hp()==15 && game.player().hp()==94);
+    game.fight(false);
+    assert(game.danger() && game.enemy()->hp()==4 && game.player().hp()==88);
+    game.fight(true);
+    assert(!game.danger() && game.enemy()->hp()==4 && game.player().hp()==88);
+    game.drink();
+    assert(game.player().hp()==100 && game.player().inventory().potions()==1);
+
+    // Timing out mid-fight must freeze both combat and inventory until retry.
+    game.elapse(50000000);
+    game.fight(false);
+    game.drink();
+    assert(game.lost() && game.enemy() && game.enemy()->hp()==4);
+    assert(game.player().inventory().potions()==1);
+    game.retryFloor();
+    assert(!game.enemy() && !game.charge() && game.secondsLeft()==50);
+    assert(game.player().inventory().potions()==2);
+    for (int i=0; i<4; ++i) game.move({0,1});
+    assert(game.enemy() && game.enemy()->hp()==26 && !game.danger());
+}
+
 int main() {
+    testFirstEncounter();
     Game timed;
     timed.elapse(49999999);
     assert(!timed.lost() && timed.secondsLeft()==1);
