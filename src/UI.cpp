@@ -249,7 +249,11 @@ void UI::world() {
     for (auto& pair : game.monsters()) {
         int id=pair.first,x=22+id%19*40,y=22+id/19*40;
         if (pair.second.get()==game.enemy()) box(x,y+35,36,4,rose);
-        sprite(id==Game::index(Game::gate)?Art::king:Art::slime,x,y-bob);
+        auto foe=pair.second.get();
+        auto pixels=dynamic_cast<Boss*>(foe)?Art::king:
+                    dynamic_cast<Sentinel*>(foe)?Art::sentinel:
+                    dynamic_cast<Bat*>(foe)?Art::bat:Art::slime;
+        sprite(pixels,x,y-bob);
     }
     Point p=game.player().pos();
     box(22+p.x*40,57+p.y*40,36,3,mint);
@@ -275,16 +279,16 @@ void UI::panel() {
     text(818,222,"敵人 × "+to_string(game.monsters().size()),16);
     int left=game.secondsLeft();
     std::string time=to_string(left/60)+(left%60<10?":0":":")+to_string(left%60);
-    text(900,219,"剩 "+time,19,left<=20?rose:gold);
+    text(900,219,"剩 "+time,19,left<=10?rose:gold);
     box(818,267,184,2,0x494361);
     if (auto e=game.enemy()) {
         text(818,290,e->name(),22,rose);
         text(818,330,"HP   "+to_string(e->hp())+" / "+to_string(e->maxHp()));
         box(818,363,184,6,0x43324b);
         box(818,363,184*e->hp()/e->maxHp(),6,rose);
-        text(818,375,game.danger()?"重擊！按 G 反擊":"普通攻擊",18,gold);
+        text(818,375,game.danger()?"重擊！按 G 格擋":"普通攻擊",18,gold);
         button(814,414,192,39,"Space    揮劍",K::Space,gold);
-        button(814,460,192,39,game.danger()?"G    反擊！":"G    格擋",K::G,mint);
+        button(814,460,192,39,game.danger()?"G    完全格擋":"G    格擋",K::G,mint);
     } else {
         text(818,292,game.message(),16,gold);
         sprite(Art::chest,818,350);
@@ -309,7 +313,7 @@ void UI::draw() {
         text(520,60,"冒險指南",32,gold,true);
         text(190,125,"HP 或倒數歸零即戰敗。R 重試本關，N 從第一層重新開始。",17,rose);
         text(190,175,"WASD 或方向鍵一步一格。找寶箱升級武器，拾取紅色藥水。");
-        text(190,230,"碰到敵人進入回合戰。按空白鍵攻擊，敵人蓄力時按 G 反擊。");
+        text(190,230,"碰到敵人進入回合戰。按空白鍵攻擊，敵人蓄力時按 G 格擋。");
         text(190,285,"H 補 45 點生命，不消耗回合。I 查看背包。Esc 暫停。");
         text(190,340,"擊敗所有守衛，走到右下角出口。換層恢復 25 點生命並提升防禦。");
         text(190,395,"第六層清怪後，在出口擊敗虛空之王。");

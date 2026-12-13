@@ -29,4 +29,12 @@ inline const char* torch[]={
 ".....g......","....gg......","...grgg.g...","...grrggg...",
 "..grwwrrg...","..grwwrg....","...ggggg....","..bbbbbbb...",
 "....GGG.....","....GtG.....","....GtG.....","....GGG....."};
+inline const char* bat[]={
+"............","o..o....o..o","bo.oo..oo.ob","bboVooooVobb",
+"bbbbVVVVbbbb","bVborrrrobVb","V.ooVwwVoo.V","..V.oooo.V..",
+"....V..V....","............","............","............"};
+inline const char* sentinel[]={
+"...gggggg...","..gbbbbbbg..",".obwwbbbbbo.",".oboooooobo.",
+".oboroorobo.",".obbboobbbo.","ggobbbbbbogg","gbbggrrggbbg",
+"gbbbgRRgbbbg","oggoggggoggo","..bbboobbb..","..ooo..ooo.."};
 }

@@ -51,6 +51,20 @@ public:
     virtual bool charged(int turn) const { return turn % 3 == 0; }
 };
 
+class Bat final : public Monster {
+public:
+    explicit Bat(int level) : Monster(18+5*level,9+2*level,level) {}
+    const char* name() const override { return "Night Bat"; }
+    bool charged(int turn) const override { return turn%2==0; }
+};
+
+class Sentinel final : public Monster {
+public:
+    explicit Sentinel(int level) : Monster(26+6*level,8+2*level,level+2) {}
+    const char* name() const override { return "Iron Guard"; }
+    bool charged(int turn) const override { return turn%3==1; }
+};
+
 class Boss final : public Monster {
 public:
     Boss() : Monster(160,24,7) {}

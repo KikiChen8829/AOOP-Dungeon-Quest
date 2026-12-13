@@ -35,6 +35,8 @@ void runCampaign(bool careful) {
     Player entry=game.player();
     int fights=0;
     for (int action=0; action<3000 && !game.won() && game.player().alive(); ++action) {
+        game.elapse(game.enemy()?800000:180000);
+        if (game.expired()) { std::cerr<<"Timeout floor "<<game.level()<<std::endl; std::exit(2); }
         if (game.enemy()) {
             if (careful && game.player().hp()<=55 && game.player().inventory().potions()) {
                 game.drink();
@@ -50,25 +52,32 @@ void runCampaign(bool careful) {
         if (!game.items().empty()) {
             goal=game.items().begin()->first;
             for (auto [id,item] : game.items()) if (item==Item::Chest) goal=id;
-        } else if (!game.monsters().empty()) goal=game.monsters().begin()->first;
+        } else if (!game.monsters().empty()) {
+            size_t best=1000;
+            for (auto& foe : game.monsters()) {
+                auto distance=route(game,foe.first).size();
+                if (distance<best) { best=distance; goal=foe.first; }
+            }
+        }
         auto path=route(game,goal);
         assert(!path.empty());
         char key=path.front();
         log << key;
         int level=game.level();
+        int left=game.secondsLeft();
         game.move({(key=='D')-(key=='A'),(key=='S')-(key=='W')});
         if (level!=game.level()) {
-            constexpr int limits[]={120,135,150,165,180,210};
+            constexpr int limits[]={45,50,55,60,65,80};
             assert(game.secondsLeft()==limits[game.level()-1]);
             entry=game.player();
             assert(game.level()==level+1 && game.player().defense()==3+level);
-            std::cout << "Floor " << level << " cleared, HP " << game.player().hp() << std::endl;
+            std::cout << "Floor " << level << " remaining " << left << "s HP " << game.player().hp() << std::endl;
         }
     }
-    std::cout << "Floor " << game.level() << " HP " << game.player().hp()
+    std::cout << "Floor " << game.level() << " remaining " << game.secondsLeft() << "s HP " << game.player().hp()
               << " fights " << fights << " sword " << game.player().inventory().weapon() << std::endl;
     if (careful) {
-        assert(game.won() && game.level()==6 && fights==22);
+        assert(game.won() && game.level()==6 && fights==24);
         assert(game.player().inventory().weapon()==6);
     } else {
         assert(!game.player().alive() && !game.won());
@@ -79,21 +88,21 @@ void runCampaign(bool careful) {
         assert(p.hp()==entry.hp() && p.attack()==entry.attack() && p.defense()==entry.defense());
         assert(p.inventory().potions()==entry.inventory().potions());
         assert(p.inventory().weapon()==entry.inventory().weapon());
-        assert(game.items().size()==2 && int(game.monsters().size())==2+floor/2);
+        assert(game.items().size()==2 && int(game.monsters().size())==2+floor/2+(floor>=5));
         for (auto& foe : game.monsters()) assert(foe.second->hp()==foe.second->maxHp());
         std::cout << "Retry floor " << floor << " HP " << p.hp() << " sword " << p.inventory().weapon() << std::endl;
     }
 }
 int main() {
     Game timed;
-    timed.elapse(119999999);
+    timed.elapse(44999999);
     assert(!timed.lost() && timed.secondsLeft()==1);
     timed.elapse(1);
     assert(timed.expired() && timed.lost() && timed.player().alive());
     timed.move({0,1});
     assert((timed.player().pos()==Point{1,1}));
     timed.retryFloor();
-    assert(!timed.lost() && timed.secondsLeft()==120);
+    assert(!timed.lost() && timed.secondsLeft()==45);
     runCampaign(true);
     runCampaign(false);
     Player hero;
@@ -117,7 +126,7 @@ int main() {
     battle.play(hero,tank,false);
     assert(tank.charged(battle.turn()) && hero.hp()==88);
     battle.play(hero,tank,true);
-    assert(tank.hp()==20 && hero.hp()==88);
+    assert(tank.hp()==40 && hero.hp()==88);
     battle.play(hero,slime,false);
     assert(hero.hp()==88);
     hero.pickup(Item::Chest);
@@ -126,6 +135,12 @@ int main() {
     assert(!hero.drink() && hero.inventory().potions()==2);
     hero.damage(99);
     assert(hero.drink() && hero.drink() && !hero.drink());
+    Bat bat(2);
+    Sentinel sentinel(3);
+    assert(!bat.charged(1) && bat.charged(2));
+    assert(sentinel.charged(1) && !sentinel.charged(2));
+    battle.play(hero,tank,true);
+    assert(tank.hp()==40 && hero.hp()==89);
     Boss king;
     Monster& polymorphic = king;
     assert(polymorphic.charged(2) && !polymorphic.charged(3));

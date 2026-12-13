@@ -18,7 +18,7 @@ void Game::retryFloor() {
 
 void Game::loadFloor() {
     // More guards and the final boss need additional time.
-    constexpr int limits[]={120,135,150,165,180,210};
+    constexpr int limits[]={45,50,55,60,65,80};
     remainingUs=limits[floorNo-1]*1000000;
     checkpoint=hero;
     target=-1;
@@ -35,9 +35,16 @@ void Game::loadFloor() {
     std::shuffle(rooms.begin(),rooms.end(),rng);
     loot[index(rooms[0])] = Item::Chest;
     loot[index(rooms[1])] = Item::Potion;
-    for (int i=0; i<2+floorNo/2; ++i)
-        foes[index(rooms[i+2])] = std::make_unique<Monster>(
-            20+6*floorNo, 7+2*floorNo, floorNo);
+    int guards=2+floorNo/2+(floorNo>=5);
+    for (int i=0;i<guards;++i) {
+        auto& slot=foes[index(rooms[i+2])];
+        if (floorNo>=3 && i%3==1)
+            slot=std::make_unique<Sentinel>(floorNo);
+        else if (floorNo>=2 && i%3==0)
+            slot=std::make_unique<Bat>(floorNo);
+        else
+            slot=std::make_unique<Monster>(20+6*floorNo,7+2*floorNo,floorNo);
+    }
 }
 void Game::fight(bool guard) {
     if (!enemy() || lost()) return;
