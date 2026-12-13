@@ -7,7 +7,7 @@ int main(int argc, char** argv) {
                             sf::Style::Titlebar | sf::Style::Close);
     window.setFramerateLimit(60);
     window.setKeyRepeatEnabled(false);
-    UI ui(window);
+    UI ui(window,argc==1);
     if (argc==2 && std::string(argv[1])=="--replay") {
         sf::Texture capture;
         if (!capture.create(1040,640)) return 2;

@@ -1,14 +1,19 @@
-﻿#include "Art.h"
+﻿#include "Sound.h"
+#include "Art.h"
 #include "UI.h"
 using K = sf::Keyboard;
 using std::to_string;
 constexpr unsigned gold=0xffcf73, mint=0x68efca, rose=0xff767d, gray=0xaaa7c5;
 
-UI::UI(sf::RenderTarget& target) : out(target) {
-    if (!font.loadFromFile("C:/Windows/Fonts/msjhbd.ttc"))
+UI::UI(sf::RenderTarget& target,bool audio) : out(target), sound(audio) {
+    if (!font.loadFromFile("C:/Windows/Fonts/msjhbd.ttc") && !font.loadFromFile("C:/Windows/Fonts/msjh.ttc"))
         font.loadFromFile("C:/Windows/Fonts/msyh.ttc");
 }
 bool UI::key(K::Key k) {
+    if (k==K::F2) { sound=!sound; return true; }
+    int hp=game.player().hp(), level=game.level();
+    auto items=game.items().size();
+    bool swing=game.enemy() && screen==Screen::Play && (k==K::Space || k==K::G);
     if (screen==Screen::Title) {
         if (k==K::Escape) return false;
         if (k==K::F1) screen=Screen::Help;
@@ -40,15 +45,25 @@ bool UI::key(K::Key k) {
         if (!game.player().alive()) screen=Screen::Loss;
         if (game.won()) screen=Screen::Win;
     }
+    if (sound) {
+        if (screen==Screen::Loss) playCue(Cue::Defeat);
+        else if (game.won() || level!=game.level() || items!=game.items().size()) playCue(Cue::Treasure);
+        else if (game.player().hp()>hp || (swing && k==K::G)) playCue(Cue::Chime);
+        else if (swing) playCue(Cue::Strike);
+    }
     return true;
 }
 void UI::box(int x,int y,int w,int h,unsigned rgb) {
-    sf::RectangleShape rect({float(w),float(h)});
-    rect.setPosition(x,y);
-    rect.setFillColor(sf::Color((rgb<<8)|255));
-    out.draw(rect);
+    sf::Color color((rgb<<8)|255);
+    for (sf::Vector2i p : {sf::Vector2i{x,y},{x+w,y},{x+w,y+h},{x,y+h}})
+        quads.append(sf::Vertex(sf::Vector2f(p),color));
+}
+void UI::flush() {
+    if (quads.getVertexCount()) out.draw(quads);
+    quads.clear();
 }
 void UI::text(int x,int y,std::string s,int size,unsigned rgb,bool center) {
+    flush();
     sf::Text line(sf::String::fromUtf8(s.begin(),s.end()),font,size);
     line.setFillColor(sf::Color((rgb<<8)|255));
     if (center) x -= int(line.getLocalBounds().width/2);
@@ -102,7 +117,7 @@ void UI::title() {
     box(374,453,292,54,gold);
     box(378,457,284,46,0x392538);
     text(520,463,"Enter    開始冒險",22,gold,true);
-    text(520,545,"F1    操作說明       Esc    離開",18,gray,true);
+    text(520,545,sound?"F1   操作說明     F2   靜音     Esc   離開":"F1   操作說明     F2   開聲     Esc   離開",18,gray,true);
 }
 void UI::world() {
     const unsigned stone[]={0x474767,0x39576a,0x405e58,0x624455,0x51416d,0x713e49};
@@ -167,7 +182,7 @@ void UI::panel() {
         text(818,470,"碰觸敵人進入戰鬥",16,gray);
     }
     text(818,510,"H    喝藥    I    背包");
-    text(818,560,"Esc   暫停",16,gray);
+    text(818,560,sound?"Esc 暫停    F2 靜音":"Esc 暫停    F2 開聲",16,gray);
 }
 void UI::draw() {
     box(0,0,1040,640,0x110f20);
