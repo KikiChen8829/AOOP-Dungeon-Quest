@@ -69,7 +69,13 @@ int main(int argc, char** argv) {
                 }
             }
             if (!ui.finished(result=="win") || !save((result+".png").c_str())) return 9;
-            ui.key(K::R);
+            if (result=="loss") {
+                ui.click(210,400);
+                if (!ui.playingFloor(4) || !save("retry.png")) return 12;
+                ui.key(K::Escape);
+                ui.key(K::M);
+                ui.key(K::Enter);
+            } else ui.key(K::R);
         }
         return 0;
     }

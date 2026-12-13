@@ -40,6 +40,7 @@ public:
     void stopWalking() { walk.clear(); }
     bool click(int x,int y);
     void update();
+    bool playingFloor(int n) const { return screen==Screen::Play && game.level()==n; }
     bool finished(bool win) const { return screen==(win?Screen::Win:Screen::Loss); }
     bool facingBoss() const { return dynamic_cast<const Boss*>(game.enemy())!=nullptr; }
 };

@@ -69,7 +69,13 @@ bool UI::key(K::Key k) {
         if (k==K::Escape) screen=Screen::Play;
         if (k==K::M) screen=Screen::Title;
     } else if (screen==Screen::Win || screen==Screen::Loss) {
-        if (k==K::R) { game=Game{}; screen=Screen::Play; }
+        if (k==K::R && screen==Screen::Loss) {
+            game.retryFloor();
+            screen=Screen::Play;
+        } else if (k==K::R || k==K::N) {
+            game=Game{};
+            screen=Screen::Play;
+        }
         if (k==K::Escape) screen=Screen::Title;
     } else {
         switch (k) {
@@ -285,7 +291,8 @@ void UI::draw() {
         return;
     }
     if (screen==Screen::Help) {
-        text(520,85,"冒險指南",32,gold,true);
+        text(520,60,"冒險指南",32,gold,true);
+        text(190,125,"HP 歸零即戰敗。R 回到該層起點，N 從第一層重新開始。",17,rose);
         text(190,175,"WASD 或方向鍵一步一格。找寶箱升級武器，拾取紅色藥水。");
         text(190,230,"碰到敵人進入回合戰。按空白鍵攻擊，敵人蓄力時按 G 反擊。");
         text(190,285,"H 補 45 點生命，不消耗回合。I 查看背包。Esc 暫停。");
@@ -314,8 +321,14 @@ void UI::draw() {
     } else {
         bool win=screen==Screen::Win;
         text(400,245,win?"虛空之王已倒下":"冒險失敗",32,win?mint:rose,true);
-        text(400,310,win?"六層迷宮全數突破！":"止步於第 "+to_string(game.level())+" 層",20,gold,true);
-        button(200,382,190,44,"R   重新開始",K::R,gold);
-        button(410,382,190,44,"Esc   主選單",K::Escape,gray);
+        text(400,310,win?"六層迷宮全數突破！":"第 "+to_string(game.level())+" 層生命歸零，重試將回到本層起點",20,gold,true);
+        if (win) {
+            button(200,382,190,44,"R   重新開始",K::R,gold);
+            button(410,382,190,44,"Esc   主選單",K::Escape,gray);
+        } else {
+            button(157,382,148,44,"R   重試本關",K::R,gold);
+            button(315,382,175,44,"N   從第一關開始",K::N,mint);
+            button(500,382,142,44,"Esc   主選單",K::Escape,gray);
+        }
     }
 }

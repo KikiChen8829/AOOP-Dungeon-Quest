@@ -5,7 +5,16 @@
 
 Game::Game() { loadFloor(); }
 
+void Game::retryFloor() {
+    if (hero.alive() || cleared) return;
+    hero=checkpoint;
+    loadFloor();
+}
+
 void Game::loadFloor() {
+    checkpoint=hero;
+    target=-1;
+    battle=Battle{};
     maze = Map(floorNo);
     foes.clear();
     loot.clear();

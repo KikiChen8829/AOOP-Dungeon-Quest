@@ -7,6 +7,7 @@
 #include <string>
 class Game {
     Player hero;
+    Player checkpoint;
     Map maze;
     int floorNo = 1;
     bool cleared = false;
@@ -18,6 +19,7 @@ class Game {
     std::map<int,Item> loot;
 public:
     Game();
+    void retryFloor();
     static constexpr Point gate{17,13};
     int targetId() const { return target; }
     int level() const { return floorNo; }

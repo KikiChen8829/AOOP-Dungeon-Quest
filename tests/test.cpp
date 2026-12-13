@@ -32,6 +32,7 @@ std::string route(const Game& game, int goal) {
 void runCampaign(bool careful) {
     Game game;
     std::ofstream log(careful?"build/win.txt":"build/loss.txt");
+    Player entry=game.player();
     int fights=0;
     for (int action=0; action<3000 && !game.won() && game.player().alive(); ++action) {
         if (game.enemy()) {
@@ -57,6 +58,7 @@ void runCampaign(bool careful) {
         int level=game.level();
         game.move({(key=='D')-(key=='A'),(key=='S')-(key=='W')});
         if (level!=game.level()) {
+            entry=game.player();
             assert(game.level()==level+1 && game.player().defense()==3+level);
             std::cout << "Floor " << level << " cleared, HP " << game.player().hp() << std::endl;
         }
@@ -66,7 +68,19 @@ void runCampaign(bool careful) {
     if (careful) {
         assert(game.won() && game.level()==6 && fights==22);
         assert(game.player().inventory().weapon()==6);
-    } else assert(!game.player().alive() && !game.won());
+    } else {
+        assert(!game.player().alive() && !game.won());
+        int floor=game.level();
+        game.retryFloor();
+        auto& p=game.player();
+        assert(game.level()==floor && !game.enemy() && p.pos()==entry.pos());
+        assert(p.hp()==entry.hp() && p.attack()==entry.attack() && p.defense()==entry.defense());
+        assert(p.inventory().potions()==entry.inventory().potions());
+        assert(p.inventory().weapon()==entry.inventory().weapon());
+        assert(game.items().size()==2 && int(game.monsters().size())==2+floor/2);
+        for (auto& foe : game.monsters()) assert(foe.second->hp()==foe.second->maxHp());
+        std::cout << "Retry floor " << floor << " HP " << p.hp() << " sword " << p.inventory().weapon() << std::endl;
+    }
 }
 int main() {
     runCampaign(true);
