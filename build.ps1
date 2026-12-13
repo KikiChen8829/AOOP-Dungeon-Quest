@@ -5,15 +5,16 @@ $env:Path = "$(Resolve-Path ../mingw64/bin);$env:Path"
 $sf = '../SFML-2.6.2'
 $outDir = if ($Preview) { "build/preview" } else { "build" }
 New-Item -Force -ItemType Directory $outDir | Out-Null
-foreach ($lib in 'graphics','window','system') {
+foreach ($lib in 'graphics','window','system','audio') {
     Copy-Item "$sf/bin/sfml-$lib-2.dll" $outDir
 }
+Copy-Item "$sf/bin/openal32.dll" $outDir
 foreach ($dll in 'libgcc_s_seh-1','libstdc++-6','libwinpthread-1') {
     Copy-Item "../mingw64/bin/$dll.dll" $outDir
 }
 $flags = @('-std=c++17','-Wall','-Wextra','-O1','-Isrc',"-I$sf/include")
 $paths = @('-L../mingw64/lib','-B../mingw64/lib/gcc/x86_64-w64-mingw32/13.1.0/','-B../mingw64/x86_64-w64-mingw32/lib/')
-$libs = @("-L$sf/lib",'-lsfml-graphics','-lsfml-window','-lsfml-system','-lwinmm','-limm32')
+$libs = @("-L$sf/lib",'-lsfml-graphics','-lsfml-window','-lsfml-system','-lsfml-audio','-limm32')
 $objects = @()
 foreach ($file in Get-ChildItem src/*.cpp) {
     $obj = "$outDir/$($file.BaseName).o"

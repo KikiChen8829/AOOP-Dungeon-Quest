@@ -6,6 +6,7 @@ using std::to_string;
 constexpr unsigned gold=0xffcf73, mint=0x68efca, rose=0xff767d, gray=0xaaa7c5;
 
 UI::UI(sf::RenderTarget& target,bool audio) : out(target), sound(audio) {
+    if (sound) enableAudio(true);
     if (!font.loadFromFile("C:/Windows/Fonts/msjhbd.ttc") && !font.loadFromFile("C:/Windows/Fonts/msjh.ttc"))
         font.loadFromFile("C:/Windows/Fonts/msyh.ttc");
 }
@@ -57,10 +58,11 @@ void UI::update() {
 bool UI::key(K::Key k) {
     walk.clear();
     buttons.clear();
-    if (k==K::F2) { sound=!sound; return true; }
+    if (k==K::F2) { sound=!sound; enableAudio(sound); return true; }
     int hp=game.player().hp(), level=game.level();
     auto items=game.items().size();
     bool swing=game.enemy() && screen==Screen::Play && (k==K::Space || k==K::G);
+    bool heavy=swing && game.danger();
     int previousHP=swing?game.enemy()->hp():0;
     if (swing) {
         impact.origin=game.player().pos();
@@ -113,8 +115,11 @@ bool UI::key(K::Key k) {
     if (sound) {
         if (screen==Screen::Loss) playCue(Cue::Defeat);
         else if (game.won() || level!=game.level() || items!=game.items().size()) playCue(Cue::Treasure);
-        else if (game.player().hp()>hp || (swing && k==K::G)) playCue(Cue::Chime);
-        else if (swing) playCue(Cue::Strike);
+        else if (swing) {
+            playCue(impact.guard?Cue::Block:Cue::Strike);
+            if (impact.taken) playCue(heavy?Cue::Heavy:Cue::Hurt);
+            if (!game.enemy()) playCue(Cue::Finish);
+        } else if (game.player().hp()>hp) playCue(Cue::Chime);
     }
     return true;
 }

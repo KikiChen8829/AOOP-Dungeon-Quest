@@ -1,4 +1,5 @@
 ﻿#include "UI.h"
+#include "Sound.h"
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <imm.h>
@@ -6,6 +7,7 @@
 #include <string>
 #include <fstream>
 int main(int argc, char** argv) {
+    if (argc==2 && std::string(argv[1])=="--audio-check") return audioCheck()?0:16;
     sf::RenderWindow window(sf::VideoMode(1040,640), L"Dungeon Quest：失落迷宮",
                             sf::Style::Titlebar | sf::Style::Close);
     // This window has no text fields. Keep IME composition from consuming game keys.
