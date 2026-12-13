@@ -1,2 +1,87 @@
-# AOOP-Dungeon-Quest
+﻿# AOOP-Dungeon-Quest
 AOOP Final Project - Maze Exploration RPG
+
+## Dungeon Quest：失落迷宮
+
+一款使用 C++17 和 SFML 2.6.2 製作的 Windows x64 單人迷宮 RPG。你是闖入地下城的騎士，必須在六層迷宮中找到寶箱、解除封印，最後擊敗虛空之王。
+
+### 直接遊玩
+
+解壓縮 `DungeonQuest-Windows-x64.zip` 到一般資料夾，保留全部 DLL，雙擊 `DungeonQuest.exe`。無須另外安裝編譯器。使用 1040 × 640 固定視窗，需要支援 OpenGL 的顯示環境及 Windows 中文字型（微軟正黑體或微軟雅黑）。
+
+| 畫面 | 按鍵 | 效果 |
+|---|---|---|
+| 主選單 | Enter / F1 / Esc | 開始、查看說明、離開 |
+| 說明 | Enter 或 Esc | 返回選單 |
+| 探索 | WASD 或方向鍵 | 走一格，長按連走。碰敵進入戰鬥 |
+| 戰鬥 | Space | 揮劍。若對手存活，會立即回擊 |
+| 戰鬥 | G | 格擋。看到重擊提示可免傷並反擊兩倍傷害，普通回合格擋受 2 點傷害 |
+| 探索或戰鬥 | H / I | 喝藥或開關背包。藥水恢復 45 HP，不消耗回合，滿血不扣瓶數 |
+| 遊戲中 | Esc | 關閉背包或暫停。暫停時 Esc 繼續，M 放棄本局 |
+| 勝敗畫面 | R / Esc | 從第一關重來或回主選單 |
+| 全程 | F2 | 切換音效 |
+
+每層有一瓶紅藥水和一個金色寶箱。走上去自動拾取。寶箱會再給一瓶藥水，並讓長劍永久增加 3 點攻擊力，直到本局結束。先拿寶箱可節省後續戰鬥的血量。
+
+前五層依序有 2、3、3、4、4 隻守衛。清空後走到右下角亮綠色出口，恢復 25 HP，防禦增加 1。第六層先打倒 5 隻守衛，虛空之王才會在出口現身。史萊姆每三回合重擊，王每兩回合重擊。攻擊傷害為攻擊力減對手防禦力，最低 1 點。錯過反擊時，敵方重擊會造成雙倍傷害。
+
+### 重新編譯
+
+在 Windows x64 下載對應版本，解壓縮到專案的上一層。可從 [SFML 2.6.2 下載頁](https://www.sfml-dev.org/download/sfml/2.6.2/) 取得以下兩份套件。
+
+- [SFML 2.6.2，GCC 13.1 MinGW 64-bit](https://www.sfml-dev.org/files/SFML-2.6.2-windows-gcc-13.1.0-mingw-64-bit.zip)
+- [WinLibs GCC 13.1.0 x64 MSVCRT POSIX SEH r5](https://github.com/brechtsanders/winlibs_mingw/releases/download/13.1.0-16.0.5-11.0.0-msvcrt-r5/winlibs-x86_64-posix-seh-gcc-13.1.0-mingw-w64msvcrt-11.0.0-r5.7z)
+
+```text
+Kiki/
+  mingw64/bin/g++.exe
+  SFML-2.6.2/include/SFML/
+  AOOP-Dungeon-Quest/
+    build.ps1
+    src/
+    tests/
+```
+
+在專案根目錄開啟 PowerShell，關閉舊版遊戲後執行以下命令。建置腳本以相對路徑指定函式庫，只在目前 PowerShell 工作階段加入編譯器路徑。
+
+```powershell
+.\build.ps1 -Test
+.\build\DungeonQuest.exe
+```
+
+單純編譯可省略 -Test。執行 ` .\package.ps1 ` 會重新編譯、測試並在專案根目錄產生可攜版壓縮檔。建置產物不納入 Git。
+
+### OOP 導覽
+
+| 檔案 | 責任與 Demo 重點 |
+|---|---|
+| src/main.cpp | SFML 事件、長按移動、視窗重播 |
+| src/Entity.h、Entity.cpp | 抽象基底 Entity 定義純虛擬 name()。血量私有化，透過 damage 與 heal 維持上下限。Player、Monster 繼承 Entity |
+| src/Battle.h、Battle.cpp | play 透過 Monster 參考呼叫虛擬 charged()，Boss 覆寫重擊週期，示範執行期多型 |
+| src/Inventory.h | 封裝藥水數量與武器等級，Item 列舉描述拾取物 |
+| src/Map.h、Map.cpp | 深度優先搜尋打通房間，另開捷徑。open 檢查邊界和牆壁 |
+| src/Game.h、Game.cpp | 管理玩家、樓層、敵人與掉落物。loadFloor 負責配置各層，unique_ptr 管理怪物的生命週期 |
+| src/UI.h、UI.cpp | 將鍵盤操作轉成遊戲行為，繪製地圖、狀態列與各畫面 |
+| src/Art.h、Sound.cpp | 自製像素圖樣及即時合成的短音效 |
+
+### 驗證與已知限制
+
+`tests/test.cpp` 測試血量上下限、碰牆、格擋、武器、消耗品與 Boss 多型。另以廣度優先搜尋找路，透過 Game 的公開操作走完全程。使用本專案指定工具鏈測得以下結果。
+
+- 正常攻略路線共 648 次操作，取得六次武器升級，打贏 21 隻守衛及最終 Boss，剩餘 81 HP。
+- 只攻擊且不喝藥的路線共 381 次操作，第四層生命歸零。
+- 視窗重播檢查說明、背包、暫停、戰敗、R 重開、Boss、通關。執行 -Test 後可在 build 目錄重跑，成功時 ExitCode 為 0，會輸出七張 PNG。重播直接呼叫 UI 按鍵處理函式，不模擬實體鍵盤。
+
+```powershell
+Push-Location build
+(Start-Process .\DungeonQuest.exe -ArgumentList '--replay' -Wait -PassThru).ExitCode
+Pop-Location
+```
+
+關卡使用固定種子，同一工具鏈每次開局配置相同。遊戲沒有存檔功能，離開即結束本局。未驗證其他電腦、高 DPI 縮放、實體鍵盤長按及喇叭輸出。重播預設靜音。
+
+### 素材、依賴與開發紀錄
+
+角色、迷宮、道具、標題場景與動畫為本專案以程式繪製的原創素材。短音效由程式產生 PCM 波形，透過 Windows WinMM 播放。字型從本機 Windows 載入，未隨遊戲散布。SFML 圖形、視窗及系統 DLL 來自上述 SFML 套件，授權文字隨可攜版附上。其餘執行階段 DLL 來自上述 WinLibs 套件。
+
+初版由 Codex 依課程專題規格協助實作及自動測試。AI 獨立完成的提交以 Codex 標記。組員的設計、測試及修改依實際參與另行記錄。
