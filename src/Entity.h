@@ -37,6 +37,7 @@ public:
         heal(45);
         return true;
     }
+    void advance() { ++armor; heal(25); moveTo({1,1}); }
     Player() : Entity(100, 12, 3) {}
     const char* name() const override { return "Knight"; }
     Point pos() const { return position; }
@@ -48,4 +49,11 @@ public:
     Monster(int hp, int atk, int def) : Entity(hp, atk, def) {}
     const char* name() const override { return "Slime"; }
     virtual bool charged(int turn) const { return turn % 3 == 0; }
+};
+
+class Boss final : public Monster {
+public:
+    Boss() : Monster(160,24,7) {}
+    const char* name() const override { return "Void King"; }
+    bool charged(int turn) const override { return turn % 2 == 0; }
 };

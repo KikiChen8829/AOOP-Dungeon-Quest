@@ -1,19 +1,45 @@
 ﻿#include "Game.h"
-Game::Game() {
-    loot[index({5,1})] = Item::Chest;
-    loot[index({7,7})] = Item::Potion;
-    foes[index({3,3})] = std::make_unique<Monster>(30,10,2);
+#include <algorithm>
+#include <random>
+#include <vector>
+
+Game::Game() { loadFloor(); }
+
+void Game::loadFloor() {
+    maze = Map(floorNo);
+    foes.clear();
+    loot.clear();
+    notice = "消滅守衛，開啟出口";
+    std::vector<Point> rooms;
+    for (int y=1; y<14; y+=2)
+        for (int x=1; x<18; x+=2)
+            if (x+y>4 && !(Point{x,y}==gate)) rooms.push_back({x,y});
+    std::mt19937 rng(42+floorNo);
+    std::shuffle(rooms.begin(),rooms.end(),rng);
+    loot[index(rooms[0])] = Item::Chest;
+    loot[index(rooms[1])] = Item::Potion;
+    for (int i=0; i<2+floorNo/2; ++i)
+        foes[index(rooms[i+2])] = std::make_unique<Monster>(
+            20+6*floorNo, 7+2*floorNo, floorNo);
 }
 void Game::fight(bool guard) {
     if (!enemy() || !hero.alive()) return;
     battle.play(hero, *foes.at(target), guard);
     if (!enemy()->alive()) {
+        if (floorNo==6 && target==index(gate)) cleared=true;
         foes.erase(target);
+        notice = "擊敗守衛";
+        if (foes.empty() && !cleared) {
+            if (floorNo==6) {
+                foes[index(gate)] = std::make_unique<Boss>();
+                notice = "虛空之王已現身";
+            } else notice = "出口已開啟";
+        }
         target = -1;
     }
 }
 void Game::move(Point direction) {
-    if (enemy() || !hero.alive()) return;
+    if (cleared || enemy() || !hero.alive()) return;
     Point p = hero.pos() + direction;
     if (!maze.open(p)) return;
     if (foes.count(index(p))) {
@@ -21,9 +47,17 @@ void Game::move(Point direction) {
         battle = Battle{};
         return;
     }
+    if (p == gate && foes.empty()) {
+        ++floorNo;
+        hero.advance();
+        loadFloor();
+        return;
+    }
     hero.moveTo(p);
+    if (p == gate) notice = "出口封印中，請先清怪";
     auto it = loot.find(index(p));
     if (it != loot.end()) {
+        notice = it->second==Item::Chest ? "劍攻擊 +3，藥水 +1" : "拾取藥水 +1";
         hero.pickup(it->second);
         loot.erase(it);
     }

@@ -32,4 +32,14 @@ int main() {
     assert(!hero.drink() && hero.inventory().potions()==2);
     hero.damage(99);
     assert(hero.drink() && hero.drink() && !hero.drink());
+    Boss king;
+    Monster& polymorphic = king;
+    assert(polymorphic.charged(2) && !polymorphic.charged(3));
+    assert(game.level()==1 && game.monsters().size()==2);
+    for (int i=1;i<=6;i++) {
+        Map maze(i);
+        assert(maze.open(Game::gate));
+        for (int y=1;y<14;y+=2)
+            for (int x=1;x<18;x+=2) assert(maze.open({x,y}));
+    }
 }

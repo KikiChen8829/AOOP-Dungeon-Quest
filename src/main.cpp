@@ -37,6 +37,9 @@ int main() {
         auto p = game.player().pos();
         token.setPosition(25+p.x*40,25+p.y*40);
         window.draw(token);
+        token.setPosition(705,545);
+        token.setFillColor(sf::Color::Cyan);
+        window.draw(token);
         for (auto& pair : game.monsters()) {
             int id=pair.first;
             token.setPosition(25+id%19*40,25+id/19*40);
@@ -48,9 +51,9 @@ int main() {
             token.setFillColor(item==Item::Chest?sf::Color::Yellow:sf::Color::Green);
             window.draw(token);
         }
-        window.setTitle("HP "+std::to_string(game.player().hp())+
+        window.setTitle("Floor "+std::to_string(game.level())+" HP "+std::to_string(game.player().hp())+
             "   H: potions "+std::to_string(game.player().inventory().potions())+
-            (game.enemy()?"   Slime "+std::to_string(game.enemy()->hp())+"  Space: attack   G: guard":""));
+            (game.enemy()?std::string("   ")+game.enemy()->name()+" "+std::to_string(game.enemy()->hp())+"  Space: attack   G: guard":""));
         window.display();
     }
 }
