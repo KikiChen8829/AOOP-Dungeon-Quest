@@ -12,7 +12,7 @@ foreach ($dll in 'libgcc_s_seh-1','libstdc++-6','libwinpthread-1') {
 }
 $flags = @('-std=c++17','-Wall','-Wextra','-O1','-Isrc',"-I$sf/include")
 $paths = @('-L../mingw64/lib','-B../mingw64/lib/gcc/x86_64-w64-mingw32/13.1.0/','-B../mingw64/x86_64-w64-mingw32/lib/')
-$libs = @("-L$sf/lib",'-lsfml-graphics','-lsfml-window','-lsfml-system','-lwinmm')
+$libs = @("-L$sf/lib",'-lsfml-graphics','-lsfml-window','-lsfml-system','-lwinmm','-limm32')
 $objects = @()
 foreach ($file in Get-ChildItem src/*.cpp) {
     $obj = "build/$($file.BaseName).o"

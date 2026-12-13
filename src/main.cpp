@@ -1,10 +1,15 @@
 ﻿#include "UI.h"
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <imm.h>
 
 #include <string>
 #include <fstream>
 int main(int argc, char** argv) {
     sf::RenderWindow window(sf::VideoMode(1040,640), L"Dungeon Quest：失落迷宮",
                             sf::Style::Titlebar | sf::Style::Close);
+    // This window has no text fields. Keep IME composition from consuming game keys.
+    ImmAssociateContext(window.getSystemHandle(), nullptr);
     window.setFramerateLimit(60);
     window.setKeyRepeatEnabled(false);
     UI ui(window,argc==1);
