@@ -148,6 +148,13 @@ void UI::sprite(const char* const* rows,int x,int y,int scale) {
     const std::string keys="owbgrRGtmvVp";
     const unsigned colors[]={0x241542,0xfffaf4,0x79caff,gold,0xff4987,0xd22a76,
                              0xf68c38,0xaf505a,mint,0xff98eb,0x9c5ae7,0xffa6d9};
+    if (rows==Art::knight || rows==Art::bottle || rows==Art::star || rows==Art::bat) {
+        int border=scale>=5?3:2;
+        for (int j=0;j<12;++j)
+            for (int i=0;i<12;++i)
+                if (rows[j][i]!='.')
+                    box(x+i*scale-border,y+j*scale-border,scale+2*border,scale+2*border,0x452861);
+    }
     for (int j=0;j<12;j++)
         for (int i=0;i<12;i++) {
             auto k=keys.find(rows[j][i]);
@@ -161,13 +168,12 @@ void UI::sprite(const char* const* rows,int x,int y,int scale) {
 void UI::title() {
     float time=clock.getElapsedTime().asSeconds();
     int bob=int(4*std::sin(time*3));
-    // Layered dusk sky and candy-striped towers.
-    for (int i=0;i<16;i++) box(0,i*26,1040,26,0x5638a5+i*0x0a0404);
+    // Cream sky and candy-striped towers.
     for (int i=1;i<64;i++) {
         int x=i*127%1040,y=i*i*13%334;
         int r=(i+int(time*3))%6==0?5:2;
-        box(x-r,y,2*r+2,2,0xffebbb);
-        box(x,y-r,2,2*r+2,0xffebbb);
+        box(x-r,y,2*r+2,2,i%2?0xf6b353:0xe6b4dc);
+        box(x,y-r,2,2*r+2,i%2?0xf6b353:0xe6b4dc);
     }
     for (int side : {0,1}) {
         int x=side?881:47;
@@ -187,7 +193,7 @@ void UI::title() {
         sprite(Art::star,x+32,58+bob,4);
         sprite(Art::heart,x+32,254-bob,4);
     }
-    box(0,398,1040,242,0x322054);
+    box(0,398,1040,242,0xfff6e5);
     box(0,392,1040,10,0x78ffe1);
     for (int i=0;i<26;++i) {
         box(40*i,402,39,9,0x40b6d2);
@@ -203,12 +209,11 @@ void UI::title() {
     sprite(Art::king,726,294+bob,8);
     sprite(Art::bat,348,234-bob,5);
     sprite(Art::bat,636,234+bob,5);
-    text(520,74,"DUNGEON QUEST",66,0x302055,true);
-    text(520,67,"DUNGEON QUEST",66,0xf7559e,true);
-    text(520,61,"DUNGEON QUEST",66,0xfff6b1,true);
+    text(520,66,"喵喵迷宮大冒險",66,0xffacd2,true);
+    text(520,62,"喵喵迷宮大冒險",66,0x462567,true);
     box(363,168,314,57,0x45216e);
     box(373,162,294,67,0x45216e);
-    text(520,170,"失  落  迷  宮",32,mint,true);
+    text(520,170,"糖  果  城  堡",32,mint,true);
     sprite(Art::star,380,184,2);
     sprite(Art::star,636,184,2);
     button(374,453,292,54,"Enter    開始冒險",K::Enter,gold);
@@ -276,7 +281,7 @@ void UI::drawStrike() {
         if (!amount) return;
         std::string label="-"+to_string(amount);
         int top=cy-25-int(t*29);
-        text(cx+1,top+2,label,18,0x261842,true);
+        box(cx-17,top,34,24,0x392259);
         text(cx,top,label,18,color,true);
     };
     number(x,y,impact.dealt,tint);
@@ -301,13 +306,13 @@ void UI::world() {
                 }
                 if ((i==0 || i==18) && j==7) sprite(Art::torch,x+2,y-bob);
             } else {
-                box(x,y,39,39,seed%2?0x322451:0x372856);
-                box(x+6+seed*2,y+24,6,3,0x51406d);
-                if (!game.map().open({i,j-1})) box(x,y,40,6,0x231638);
+                box(x,y,39,39,seed%2?0xfff8e9:0xfff4df);
+                box(x+6+seed*2,y+24,6,3,0xeedcbe);
+                if (!game.map().open({i,j-1})) box(x,y,40,6,0xefdcc7);
             }
         }
     }
-    for (Point p : walk) box(37+p.x*40,37+p.y*40,6,6,mint);
+    for (Point p : walk) box(37+p.x*40,37+p.y*40,6,6,0x028f94);
     sprite(Art::gate,702,542);
     for (auto [id,item] : game.items())
         sprite(item==Item::Chest?Art::chest:Art::bottle,22+id%19*40,22+id/19*40);
@@ -323,7 +328,7 @@ void UI::world() {
             x+=int(5*std::sin(65*hitTime));
         sprite(pixels,x,y-bob);
         if (foe==game.enemy() && game.danger())
-            text(x+18,y-22,"!",19,gold,true);
+            text(x+18,y-22,"!",19,0xbc1656,true);
     }
     Point p=game.player().pos();
     box(22+p.x*40,57+p.y*40,36,3,mint);
@@ -376,12 +381,13 @@ void UI::panel() {
 }
 void UI::draw() {
     buttons.clear();
-    box(0,0,1040,640,0x110f20);
+    box(0,0,1040,640,0xfff6e5);
     if (screen==Screen::Title) {
         title();
         return;
     }
     if (screen==Screen::Help) {
+        box(124,32,792,566,0x493072);
         text(520,60,"冒險指南",32,gold,true);
         text(190,125,"HP 或倒數歸零即戰敗。R 重試本關，N 從第一層重新開始。",17,rose);
         text(190,175,"WASD 或方向鍵一步一格。找寶箱升級武器，拾取紅色藥水。");

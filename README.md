@@ -1,13 +1,13 @@
-﻿# AOOP-Dungeon-Quest
+﻿# 喵喵迷宮大冒險
 AOOP Final Project - Maze Exploration RPG
 
-## Dungeon Quest：失落迷宮
+## 遊戲介紹
 
-一款使用 C++17 和 SFML 2.6.2 製作的 Windows x64 單人迷宮 RPG。你是闖入地下城的騎士，必須在六層迷宮中找到寶箱、解除封印，最後擊敗虛空之王。
+一款使用 C++17 和 SFML 2.6.2 製作的 Windows x64 單人迷宮 RPG。你是闖入糖果城堡的白貓騎士，必須在六層迷宮中找到寶箱、解除封印，最後擊敗虛空之王。
 
 ### 直接遊玩
 
-解壓縮 `DungeonQuest-Windows-x64.zip` 到一般資料夾，保留全部 DLL，雙擊 `DungeonQuest.exe`。無須另外安裝編譯器。使用 1040 × 640 固定視窗，需要支援 OpenGL 的顯示環境及 Windows 中文字型（微軟正黑體或微軟雅黑）。
+解壓縮 `喵喵迷宮大冒險-Windows-x64.zip` 到一般資料夾，保留全部 DLL，雙擊 `喵喵迷宮大冒險.exe`。無須另外安裝編譯器。使用 1040 × 640 固定視窗，需要支援 OpenGL 的顯示環境及 Windows 中文字型（微軟正黑體或微軟雅黑）。
 
 | 畫面 | 按鍵 | 效果 |
 |---|---|---|
@@ -42,7 +42,7 @@ AOOP Final Project - Maze Exploration RPG
 
 進入戰鬥後，點正在交戰的怪物或右側「揮劍」按鈕攻擊。重擊回合點「完全格擋」。金色斬擊與數字代表對敵傷害，綠色代表防護，紅色是角色受到的傷害。喝藥、背包、暫停、重新開始及主選單也可用滑鼠操作。
 
-新版可攜版位於 build/candy，主角是薄荷綠披肩的白貓騎士。
+新版可攜版位於 build/meow，主角是薄荷綠披肩的白貓騎士。
 
 遊戲僅在自身視窗停用 Windows 輸入法的文字組字功能，避免注音輸入攔截遊戲按鍵。舊視窗不會自動更新，請確認看到右側彩色按鈕。
 
@@ -70,7 +70,7 @@ Kiki/
 .\build\DungeonQuest.exe
 ```
 
-單純編譯可省略 -Test。若舊版正在執行，使用 .\build.ps1 -Preview -Test 將新版本建置至 build/preview。執行 ` .\package.ps1 ` 會重新編譯、測試並在專案根目錄產生可攜版壓縮檔。建置產物不納入 Git。
+GitHub 專案沿用 AOOP-Dungeon-Quest，開發版執行檔沿用 DungeonQuest.exe。單純編譯可省略 -Test。若舊版正在執行，使用 .\build.ps1 -Preview -Test 將新版本建置至 build/preview。執行 ` .\package.ps1 ` 會重新編譯、測試並在專案根目錄產生可攜版壓縮檔。建置產物不納入 Git。
 
 ### OOP 導覽
 
