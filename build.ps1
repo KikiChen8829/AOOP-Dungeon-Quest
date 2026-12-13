@@ -1,4 +1,4 @@
-﻿param([switch]$Test,[switch]$Preview)
+﻿param([switch]$Test,[switch]$Preview,[switch]$Replay)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 $env:Path = "$(Resolve-Path ../mingw64/bin);$env:Path"
@@ -27,10 +27,24 @@ foreach ($file in Get-ChildItem src/*.cpp) {
 }
 g++ @paths "$outDir/main.o" @objects @libs -mwindows -o "$outDir/DungeonQuest.exe"
 if ($LASTEXITCODE) { throw 'Link failed' }
-if ($Test) {
+if ($Test -or $Replay) {
     g++ @paths @flags tests/test.cpp @objects @libs -o "$outDir/tests.exe"
     if ($LASTEXITCODE) { throw 'Test build failed' }
     & "./$outDir/tests.exe"
     if ($LASTEXITCODE) { throw 'Tests failed' }
     Write-Host 'Tests passed'
+}
+if ($Replay) {
+    # tests.exe writes both input streams under build, including preview builds.
+    $runDir = New-Item -ItemType Directory -Force "$outDir/replays/$([guid]::NewGuid().ToString('N'))"
+    Copy-Item build/win.txt,build/loss.txt -Destination $runDir.FullName
+    foreach ($mode in '--audio-check','--replay') {
+        $process = Start-Process -FilePath (Resolve-Path "$outDir/DungeonQuest.exe").Path -ArgumentList $mode -WorkingDirectory $runDir.FullName -WindowStyle Hidden -Wait -PassThru
+        if ($process.ExitCode -ne 0) { throw "$mode failed with exit code $($process.ExitCode)" }
+    }
+    foreach ($frame in 'title','help','play','bag','strike','timeout','claw','floor6','boss','win','loss','retry') {
+        $image = Get-Item (Join-Path $runDir.FullName "$frame.png")
+        if (!$image.Length) { throw "Empty screenshot $frame.png" }
+    }
+    Write-Host "Audio check and replay passed. Screenshots in $($runDir.FullName)"
 }

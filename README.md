@@ -107,12 +107,12 @@ GitHub 專案沿用 AOOP-Dungeon-Quest，開發版執行檔沿用 DungeonQuest.e
 
 - 正常攻略路線共 908 次操作，取得六次武器升級，打贏 23 隻守衛及最終 Boss，剩餘 100 HP。測試每次移動預扣 0.18 秒，每次戰鬥回合預扣 0.8 秒，這是模擬時間。
 - 只攻擊且不喝藥的路線共 468 次操作，第四層生命歸零。點擊重試後回到第四層起點，HP 72、長劍 +3。
-- 視窗重播檢查說明、背包、暫停、戰敗、超時、R 重試、Boss、通關。執行 -Test 後可在 build 目錄重跑，成功時 ExitCode 為 0，會輸出十二張 PNG。重播會測試滑鼠選單、自動走到守衛、點怪攻擊、斬擊畫面和六關戰鬥按鈕，直接呼叫 UI 處理函式，未模擬實體鍵盤。
+- 視窗重播檢查說明、背包、暫停、戰敗、超時、R 重試、Boss、通關。重播會測試滑鼠選單、自動走到守衛、點怪攻擊、斬擊畫面和六關戰鬥按鈕，直接呼叫 UI 處理函式，未模擬實體鍵盤。
+
+在專案根目錄執行下列指令，可依序編譯、執行邏輯測試、檢查音效資料、重播勝敗路線並核對十二張截圖。每次會在 `build/replays` 建立獨立資料夾，避免讀到舊截圖。若遊戲正在執行，加上 `-Preview`，結果會存入 `build/preview/replays`。
 
 ```powershell
-Push-Location build
-(Start-Process .\DungeonQuest.exe -ArgumentList '--replay' -Wait -PassThru).ExitCode
-Pop-Location
+.\build.ps1 -Replay
 ```
 
 關卡使用固定種子，同一工具鏈每次開局配置相同。遊戲沒有存檔功能，離開即結束本局。未驗證其他電腦、高 DPI 縮放、實體鍵盤長按及喇叭輸出。重播預設靜音。
