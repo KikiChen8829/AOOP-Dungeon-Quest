@@ -1,0 +1,19 @@
+﻿#pragma once
+#include "Game.h"
+#include <SFML/Graphics.hpp>
+
+class UI {
+    enum class Screen { Title, Help, Play, Bag, Pause, Win, Loss };
+    Screen screen = Screen::Title;
+    Game game;
+    sf::Font font;
+    sf::RenderTarget& out;
+    void box(int x,int y,int w,int h,unsigned rgb);
+    void text(int x,int y,std::string s,int size=18,unsigned rgb=0xf0ebde,bool center=false);
+    void world();
+    void panel();
+public:
+    explicit UI(sf::RenderTarget& target);
+    bool key(sf::Keyboard::Key k);
+    void draw();
+};
