@@ -10,6 +10,9 @@ class UI {
     sf::RenderTarget& out;
     void box(int x,int y,int w,int h,unsigned rgb);
     void text(int x,int y,std::string s,int size=18,unsigned rgb=0xf0ebde,bool center=false);
+    sf::Clock clock;
+    void sprite(const char* const* rows,int x,int y,int scale=3);
+    void title();
     void world();
     void panel();
 public:

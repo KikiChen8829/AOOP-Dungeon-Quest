@@ -1,4 +1,5 @@
-﻿#include "UI.h"
+﻿#include "Art.h"
+#include "UI.h"
 using K = sf::Keyboard;
 using std::to_string;
 constexpr unsigned gold=0xffcf73, mint=0x68efca, rose=0xff767d, gray=0xaaa7c5;
@@ -54,15 +55,89 @@ void UI::text(int x,int y,std::string s,int size,unsigned rgb,bool center) {
     line.setPosition(x,y);
     out.draw(line);
 }
+void UI::sprite(const char* const* rows,int x,int y,int scale) {
+    const std::string keys="owbgrRGtmvV";
+    const unsigned colors[]={0x0c0b19,0xfff6db,0x93a6c8,gold,0xff534d,0x942845,
+                             0xaa592d,0x743832,mint,0xd485ff,0x7745ac};
+    for (int j=0;j<12;j++)
+        for (int i=0;i<12;i++) {
+            auto k=keys.find(rows[j][i]);
+            if (k==std::string::npos) continue;
+            unsigned color=colors[k];
+            if (rows==Art::gate && !game.monsters().empty() && color==mint) color=0x854b66;
+            box(x+i*scale,y+j*scale,scale,scale,color);
+        }
+}
+
+void UI::title() {
+    // Moonlit battlements behind the entrance.
+    for (int i=0;i<10;i++) box(0,i*42,1040,42,0x141129+i*0x030306);
+    for (int i=1;i<96;i++)
+        box(i*127%1040,i*i*13%350,3,3,i%3?0x716789:gold);
+    for (int side : {0,1}) {
+        for (int i=0;i<7;i++) {
+            int x=side?960-i*74:i*74;
+            int y=175+(i*43)%70+i*32;
+            box(x,y,80,340,0x121021);
+            for (int j=0;j<3;j++) box(x+j*30,y-15,19,16,0x121021);
+            box(x+32,y+30,10,26,0x694357);
+        }
+    }
+    box(0,408,1040,232,0x100e1e);
+    for (int i=0;i<5;++i) {
+        box(334-i*40,408+i*42,372+i*80,4,0x332942);
+        for (int x : {110,852}) {
+            box(x,354+i*43,78,40,0x332e49);
+            box(x,354+i*43,78,6,0x5b5271);
+        }
+    }
+    int t=int(clock.getElapsedTime().asSeconds()*3)%2;
+    for (int x : {113,855}) sprite(Art::torch,x,282+t*3,6);
+    sprite(Art::knight,472,295-t*3,8);
+    sprite(Art::slime,230,342+t*3,5);
+    sprite(Art::king,741,330-t*3,6);
+    text(520,87,"DUNGEON QUEST",62,0x100c1f,true);
+    text(520,81,"DUNGEON QUEST",62,gold,true);
+    text(520,177,"失  落  迷  宮",32,mint,true);
+    box(374,453,292,54,gold);
+    box(378,457,284,46,0x392538);
+    text(520,463,"Enter    開始冒險",22,gold,true);
+    text(520,545,"F1    操作說明       Esc    離開",18,gray,true);
+}
 void UI::world() {
-    for (int y=0;y<Map::height;++y)
-        for (int x=0;x<Map::width;++x)
-            if (!game.map().open({x,y})) box(20+x*40,20+y*40,39,39,0x454160);
-    auto token=[&](Point p,unsigned color) { box(27+p.x*40,27+p.y*40,26,26,color); };
-    token(Game::gate,mint);
-    for (auto& pair : game.monsters()) token({pair.first%19,pair.first/19},rose);
-    for (auto [id,item] : game.items()) token({id%19,id/19},item==Item::Chest?gold:mint);
-    token(game.player().pos(),0xffffff);
+    const unsigned stone[]={0x474767,0x39576a,0x405e58,0x624455,0x51416d,0x713e49};
+    unsigned base=stone[game.level()-1];
+    int bob=int(clock.getElapsedTime().asSeconds()*3)%2*3;
+    for (int j=0;j<Map::height;++j) {
+        for (int i=0;i<Map::width;++i) {
+            int x=20+i*40, y=20+j*40, seed=(i*17+j*11+i*j)%9;
+            if (!game.map().open({i,j})) {
+                box(x,y,39,37,base);
+                box(x,y,39,4,base+0x262639);
+                box(x,y+17,39,3,0x201c34);
+                box(x+24,y,3,18,0x201c34);
+                box(x+8,y+20,3,17,0x201c34);
+                box(x,y+32,39,5,base-0x14141a);
+                if (seed<3) box(x+13,y+6,6,3,base+0x11111b);
+                if ((i==0 || i==18) && j==7) sprite(Art::torch,x+2,y-bob);
+            } else {
+                box(x,y,39,39,seed%2?0x211e32:0x252236);
+                box(x+6+seed*2,y+24,6,3,0x332e45);
+                if (!game.map().open({i,j-1})) box(x,y,40,6,0x171427);
+            }
+        }
+    }
+    sprite(Art::gate,702,542);
+    for (auto [id,item] : game.items())
+        sprite(item==Item::Chest?Art::chest:Art::bottle,22+id%19*40,22+id/19*40);
+    for (auto& pair : game.monsters()) {
+        int id=pair.first,x=22+id%19*40,y=22+id/19*40;
+        if (pair.second.get()==game.enemy()) box(x,y+35,36,4,rose);
+        sprite(id==Game::index(Game::gate)?Art::king:Art::slime,x,y-bob);
+    }
+    Point p=game.player().pos();
+    box(22+p.x*40,57+p.y*40,36,3,mint);
+    sprite(Art::knight,22+p.x*40,21+p.y*40);
 }
 void UI::panel() {
     const auto& p=game.player();
@@ -78,11 +153,16 @@ void UI::panel() {
     if (auto e=game.enemy()) {
         text(818,290,e->name(),22,rose);
         text(818,330,"HP   "+to_string(e->hp())+" / "+to_string(e->maxHp()));
+        box(818,363,184,6,0x43324b);
+        box(818,363,184*e->hp()/e->maxHp(),6,rose);
         text(818,375,game.danger()?"重擊！按 G 反擊":"普通攻擊",18,gold);
         text(818,433,"Space   揮劍");
         text(818,470,"G           格擋");
     } else {
         text(818,292,game.message(),16,gold);
+        sprite(Art::chest,818,350);
+        sprite(Art::bottle,880,350);
+        sprite(Art::gate,944,350);
         text(818,433,"WASD   移動");
         text(818,470,"碰觸敵人進入戰鬥",16,gray);
     }
@@ -92,10 +172,7 @@ void UI::panel() {
 void UI::draw() {
     box(0,0,1040,640,0x110f20);
     if (screen==Screen::Title) {
-        text(520,145,"DUNGEON QUEST",58,gold,true);
-        text(520,235,"失 落 迷 宮",30,mint,true);
-        text(520,400,"Enter    開始冒險",24,gold,true);
-        text(520,460,"F1    操作說明       Esc    離開",18,gray,true);
+        title();
         return;
     }
     if (screen==Screen::Help) {
