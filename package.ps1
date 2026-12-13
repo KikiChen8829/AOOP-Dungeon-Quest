@@ -1,13 +1,14 @@
-﻿$ErrorActionPreference = 'Stop'
+﻿param([string]$Destination = "build/hero-plus")
+$ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 & ./build.ps1 -Test -Preview
-$dest = 'build/hero-plus'
+$dest = $Destination
 New-Item -ItemType Directory -Force $dest | Out-Null
 $files = @('libgcc_s_seh-1.dll','libstdc++-6.dll','libwinpthread-1.dll',
            'openal32.dll','sfml-audio-2.dll','sfml-graphics-2.dll','sfml-system-2.dll','sfml-window-2.dll')
 foreach ($file in $files) { Copy-Item "build/preview/$file" $dest }
 Copy-Item build/preview/DungeonQuest.exe "$dest/勇者是隻貓.exe"
-Copy-Item README.md $dest
+Copy-Item README.md,DESIGN.md $dest
 Copy-Item ../SFML-2.6.2/license.md "$dest/SFML-license.md"
-$paths = ($files + @('勇者是隻貓.exe','README.md','SFML-license.md')) | ForEach-Object { "$dest/$_" }
+$paths = ($files + @('勇者是隻貓.exe','README.md','DESIGN.md','SFML-license.md')) | ForEach-Object { "$dest/$_" }
 Compress-Archive -LiteralPath $paths -DestinationPath 勇者是隻貓-Windows-x64.zip -Force
