@@ -17,6 +17,8 @@ int main() {
                 case K::S: case K::Down:  game.move({0,1}); break;
                 case K::A: case K::Left:  game.move({-1,0}); break;
                 case K::D: case K::Right: game.move({1,0}); break;
+                case K::Space: game.fight(false); break;
+                case K::G: game.fight(true); break;
                 case K::Escape: return 0;
                 default: break;
             }
@@ -34,6 +36,14 @@ int main() {
         auto p = game.player().pos();
         token.setPosition(25+p.x*40,25+p.y*40);
         window.draw(token);
+        for (auto& pair : game.monsters()) {
+            int id=pair.first;
+            token.setPosition(25+id%19*40,25+id/19*40);
+            token.setFillColor(game.danger()?sf::Color::Yellow:sf::Color::Red);
+            window.draw(token);
+        }
+        window.setTitle("HP "+std::to_string(game.player().hp())+
+            (game.enemy()?"   Slime "+std::to_string(game.enemy()->hp())+"  Space: attack   G: guard":""));
         window.display();
     }
 }

@@ -17,4 +17,13 @@ int main() {
     game.move(dir);
     assert((game.player().pos() == Point{1,1}+dir));
     assert(!game.map().open({2,2}) && !game.map().open({-1,5}));
+    Battle battle;
+    Monster tank(60,9,2);
+    battle.play(hero,tank,false);
+    battle.play(hero,tank,false);
+    assert(tank.charged(battle.turn()) && hero.hp()==88);
+    battle.play(hero,tank,true);
+    assert(tank.hp()==20 && hero.hp()==88);
+    battle.play(hero,slime,false);
+    assert(hero.hp()==88);
 }
