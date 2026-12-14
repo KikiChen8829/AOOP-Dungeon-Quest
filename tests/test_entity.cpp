@@ -66,10 +66,53 @@ void testMonsterStats() {
     assert(boss.defense() == 7);
 }
 
+void testPotionBoundaries() {
+    Player player;
+
+    // Drinking at full health must not consume a potion.
+    assert(!player.drink());
+    assert(player.inventory().potions() == 2);
+
+    // Healing must be capped at maximum health.
+    player.damage(10);
+    assert(player.drink());
+    assert(player.hp() == 100);
+    assert(player.inventory().potions() == 1);
+
+    // A defeated player cannot drink a potion.
+    player.damage(100);
+    assert(!player.drink());
+    assert(player.hp() == 0);
+    assert(player.inventory().potions() == 1);
+}
+
+void testPickupAttributes() {
+    Player player;
+
+    int initialAttack = player.attack();
+    int initialDefense = player.defense();
+
+    player.pickup(Item::Potion);
+
+    assert(player.attack() == initialAttack);
+    assert(player.inventory().potions() == 3);
+    assert(player.inventory().weapon() == 0);
+
+    player.pickup(Item::Chest);
+    player.pickup(Item::Chest);
+
+    assert(player.attack() == initialAttack + 6);
+    assert(player.defense() == initialDefense);
+    assert(player.inventory().weapon() == 2);
+    assert(player.inventory().potions() == 5);
+}
+
 int main() {
     testHealthBoundaries();
     testPlayerAdvance();
     testMonsterStats();
+    testPotionBoundaries();
+    testPickupAttributes();
 
     std::cout << "All entity tests passed!" << std::endl;
     return 0;
