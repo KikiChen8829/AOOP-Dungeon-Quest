@@ -119,7 +119,26 @@ GitHub 專案沿用 AOOP-Dungeon-Quest，開發版執行檔沿用 DungeonQuest.e
 | 03-Combat | 角色、戰鬥、背包與狀態欄 | Entity.cpp、Battle.cpp、UIPanel.cpp |
 | 04-Art-Audio | 像素圖、攻擊動畫與音樂 | UIDrawing.cpp、UIAnimation.cpp、Sound.cpp |
 
-四份檔案按功能分組，彼此有相依關係。每份保留 src 路徑。合併時將四份解壓縮到同一個專案目錄，讓所有檔案都放在同一個 src 資料夾。第一份另附建置腳本、測試與說明文件。使用完整版時只需解壓縮一次。工具鏈與 SFML 請依上方建置說明準備。
+四份檔案按功能分組，彼此有相依關係。從零組裝時，請在空資料夾解壓縮同一版的四份檔案，保留各自的相對路徑。使用完整 Repository 時可直接依上方建置說明編譯，不必再解壓分組包。
+
+### 對照 KikiChen8829-主程式與操作.zip
+
+這份分組包對應到分檔前的版本 `e8e38c7`。以下 10 個主要檔案仍保留原路徑。若要查看某段程式，請依下表找出目前的位置。直接用舊檔覆蓋新版會讓同一個函式在多個檔案中重複定義。
+
+| 分組包中的檔案 | 目前的位置與用途 |
+|---|---|
+| `src/main.cpp` | 保留視窗初始化，主迴圈與重播放在 `src/GameLoop.cpp` 和 `src/Replay.cpp`，共用宣告放在 `src/Application.h` |
+| `src/UI.cpp` | 保留字型載入與畫面切換，主選單、操作說明和彈出視窗分別放在 `src/UITitle.cpp`、`src/UIHelp.cpp`、`src/UIOverlay.cpp` |
+| `src/UIInput.cpp` | 保留鍵盤操作，滑鼠點擊移至 `src/UIMouse.cpp`，倒數與自動行走移至 `src/UIUpdate.cpp` |
+| `src/UI.h` | 宣告 UI 類別及分檔後的繪圖函式 |
+| `README.md` | 操作與建置說明，含新版檔案對照 |
+| `build.ps1` | 編譯遊戲、測試與重播 |
+| `package.ps1` | 打包 Windows 執行檔及相依函式庫 |
+| `DESIGN.md` | 設計決策及試玩回饋 |
+| `PROJECT_PLAN.md` | 專題計畫書 |
+| `tests/test.cpp` | 驗證迷宮、戰鬥與重試流程，產生重播輸入 |
+
+[試玩資料夾](docs/playtests/) 另保留四位組員的 Markdown 紀錄及四張截圖 `claw.png`、`floor6.png`、`retry.png`、`strike.png`。執行重播時，新截圖會寫入建置目錄，不會覆蓋這些紀錄。
 
 ### 驗證與已知限制
 
