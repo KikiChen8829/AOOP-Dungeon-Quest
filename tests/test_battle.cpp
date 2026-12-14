@@ -1,0 +1,87 @@
+#include "Entity.h"
+#include "Battle.h"
+#include <algorithm>
+#include <cassert>
+#include <iostream>
+
+void testNormalAttack() {
+    Player player;
+    Boss foe;
+    Battle battle;
+
+    int oldHp = foe.hp();
+    int hit = std::max(1, player.attack() - foe.defense());
+
+    battle.play(player, foe, false, false);
+
+    assert(foe.hp() == oldHp - hit);
+}
+
+void testClawAttack() {
+    Player player;
+    Boss foe;
+    Battle battle;
+
+    int oldHp = foe.hp();
+    int hit = std::max(1, player.attack() - foe.defense());
+
+    battle.play(player, foe, false, true);
+
+    assert(foe.hp() == oldHp - 3 * hit);
+}
+
+void testGuard() {
+    Player player;
+    Boss foe;
+    Battle battle;
+
+    int oldHp = player.hp();
+    int foeHp = foe.hp();
+
+    battle.play(player, foe, true, false);
+
+    assert(foe.hp() == foeHp);
+    assert(player.hp() == oldHp ||
+           player.hp() == oldHp - 2);
+}
+
+void testDefeatedMonster() {
+    Player player;
+    Bat foe(1);
+    Battle battle;
+
+    foe.damage(10000);
+    int oldHp = player.hp();
+
+    battle.play(player, foe, false, false);
+
+    assert(!foe.alive());
+    assert(foe.hp() == 0);
+    assert(player.hp() == oldHp);
+}
+
+void testDefeatedPlayer() {
+    Player player;
+    Bat foe(1);
+    Battle battle;
+
+    player.damage(10000);
+    int oldHp = foe.hp();
+
+    battle.play(player, foe, false, false);
+
+    assert(!player.alive());
+    assert(player.hp() == 0);
+    assert(foe.hp() == oldHp);
+}
+
+int main() {
+    testNormalAttack();
+    testClawAttack();
+    testGuard();
+    testDefeatedMonster();
+    testDefeatedPlayer();
+
+    std::cout << "All battle tests passed!" << std::endl;
+    return 0;
+}
