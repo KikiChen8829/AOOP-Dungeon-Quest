@@ -2,44 +2,6 @@
 #include "Sound.h"
 using K = sf::Keyboard;
 
-bool UI::click(int x,int y) {
-    walk.clear();
-    for (auto b : buttons)
-        if (b.area.contains(x,y)) return key(b.action);
-    if (screen!=Screen::Play || !sf::IntRect(20,20,760,600).contains(x,y)) return true;
-    Point destination{(x-20)/40,(y-20)/40};
-    if (game.enemy()) {
-        if (Game::index(destination)==game.targetId()) return key(K::Space);
-    } else {
-        walk=game.map().path(game.player().pos(),destination);
-        step.restart();
-    }
-    return true;
-}
-void UI::tick(sf::Time elapsed) {
-    if (screen!=Screen::Play) return;
-    game.elapse(elapsed.asMicroseconds());
-    if (game.expired()) {
-        screen=Screen::Loss;
-        buttons.clear();
-        walk.clear();
-        impact.target=-1;
-        if (sound) playCue(Cue::Defeat);
-    }
-}
-void UI::update() {
-    if (walk.empty() || step.getElapsedTime().asMilliseconds()<105) return;
-    step.restart();
-    auto from=game.player().pos(), next=walk.front();
-    walk.pop_front();
-    auto level=game.level();
-    auto items=game.items().size();
-    int fish=game.fishId();
-    game.move({next.x-from.x,next.y-from.y});
-    if (game.enemy() || game.level()!=level) walk.clear();
-    if (level!=game.level()) impact.target=-1;
-    if (sound && (game.level()!=level || items!=game.items().size() || fish!=game.fishId())) playCue(Cue::Treasure);
-}
 bool UI::key(K::Key k) {
     walk.clear();
     buttons.clear();

@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include "Game.h"
 #include <SFML/Graphics.hpp>
 
@@ -29,6 +29,8 @@ class UI {
     sf::Clock clock;
     void sprite(const char* const* rows,int x,int y,int scale=3);
     void title();
+    void drawHelp();
+    void drawOverlay();
     void world();
     void panel();
 public:

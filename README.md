@@ -92,27 +92,29 @@ GitHub 專案沿用 AOOP-Dungeon-Quest，開發版執行檔沿用 DungeonQuest.e
 
 | 檔案 | 責任與 Demo 重點 |
 |---|---|
-| src/main.cpp | SFML 事件、長按移動、視窗重播 |
+| src/main.cpp、Application.h | 初始化遊戲視窗，選擇遊戲或重播模式 |
+| src/GameLoop.cpp、Replay.cpp | 分別處理 SFML 事件與自動重播 |
 | src/Entity.h、Entity.cpp | 抽象基底 Entity 定義純虛擬 name()。血量私有化，透過 damage 與 heal 維持上下限。Player、Monster 繼承 Entity |
 | src/Battle.h、Battle.cpp | play 透過 Monster 參考呼叫虛擬 charged()，Boss 覆寫重擊週期，示範執行期多型 |
 | src/Inventory.h | 封裝藥水數量與武器等級，Item 列舉描述拾取物 |
 | src/Map.h、Map.cpp | 深度優先搜尋打通房間，另開捷徑。open 檢查邊界和牆壁 |
 | src/Game.h、Game.cpp | 管理玩家、樓層、敵人與掉落物。loadFloor 負責配置各層，unique_ptr 管理怪物的生命週期 |
-| src/UI.h、UI.cpp | 定義 UI 類別，初始化視窗資源，繪製選單、背包、暫停與結局畫面 |
-| src/UIInput.cpp | 處理鍵盤、滑鼠、倒數與自動行走 |
+| src/UI.h、UI.cpp | 定義 UI 類別，載入字型並決定要顯示哪個畫面 |
+| src/UIInput.cpp、UIMouse.cpp、UIUpdate.cpp | 分別處理按鍵、點擊和倒數與自動行走 |
+| src/UITitle.cpp、UIHelp.cpp、UIOverlay.cpp | 主選單、操作說明、背包、暫停與結局 |
 | src/UIDrawing.cpp、UIColors.h | 繪製按鈕、文字、像素圖與共用配色 |
 | src/UIAnimation.cpp | 繪製揮劍、格擋、貓爪連擊與傷害數字 |
 | src/UIWorld.cpp | 在迷宮上畫出牆壁、角色、怪物與道具 |
 | src/UIPanel.cpp | 顯示右側血量、倒數、道具數量與戰鬥按鈕 |
 | src/Art.h、Sound.cpp | 自製像素圖樣及即時合成的短音效 |
 
-上述六個 UI 開頭的 .cpp 檔共同實作 UI.h 裡的同一個類別。建置腳本會自動編譯 src 內所有 .cpp 檔。遊戲入口為 src/main.cpp，測試入口為 tests/test.cpp，請分開建置。
+上述以 UI 開頭的 .cpp 檔共同實作 UI.h 裡的同一個類別。建置腳本會自動編譯 src 內所有 .cpp 檔。遊戲入口為 src/main.cpp，測試入口為 tests/test.cpp，請分開建置。
 
 ### 四份原始碼怎麼看
 
 | 壓縮檔 | 對應功能 | 建議閱讀順序 |
 |---|---|---|
-| 01-Controls | 遊戲主程式、鍵盤滑鼠與選單 | main.cpp、UIInput.cpp、UI.cpp |
+| 01-Controls | 遊戲主程式、鍵盤滑鼠與選單 | main.cpp、GameLoop.cpp、Replay.cpp、UI.cpp、UITitle.cpp、UIHelp.cpp、UIOverlay.cpp、UIInput.cpp、UIMouse.cpp、UIUpdate.cpp |
 | 02-Maze | 迷宮、關卡流程與地圖顯示 | Map.cpp、Game.cpp、UIWorld.cpp |
 | 03-Combat | 角色、戰鬥、背包與狀態欄 | Entity.cpp、Battle.cpp、UIPanel.cpp |
 | 04-Art-Audio | 像素圖、攻擊動畫與音樂 | UIDrawing.cpp、UIAnimation.cpp、Sound.cpp |
