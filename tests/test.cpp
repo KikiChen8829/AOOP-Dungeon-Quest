@@ -1,6 +1,9 @@
 #include "Game.h"
 #include "Entity.h"
 #include <cassert>
+#include <cstdlib>
+#include <map>
+#include <string>
 #include <queue>
 #include <iostream>
 #include <fstream>

@@ -1,6 +1,9 @@
 #pragma once
 #include "Game.h"
 #include <SFML/Graphics.hpp>
+#include <deque>
+#include <string>
+#include <vector>
 
 class UI {
     enum class Screen { Title, Help, Play, Bag, Pause, Win, Loss };
