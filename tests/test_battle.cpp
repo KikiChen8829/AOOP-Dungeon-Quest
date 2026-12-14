@@ -75,10 +75,50 @@ void testDefeatedPlayer() {
     assert(foe.hp() == oldHp);
 }
 
+void testChargedAttackDamage() {
+    Player player;
+    Boss foe;
+    Battle battle;
+
+    int incoming = std::max(1, foe.attack() - player.defense());
+
+    // Round 1: normal enemy attack.
+    int oldHp = player.hp();
+    battle.play(player, foe, false, false);
+    assert(player.hp() == oldHp - incoming);
+
+    // Round 2: charged enemy attack.
+    oldHp = player.hp();
+    battle.play(player, foe, false, false);
+    assert(player.hp() == oldHp - 2 * incoming);
+}
+
+void testGuardAgainstChargedAttack() {
+    Player player;
+    Boss foe;
+    Battle battle;
+
+    int oldHp = player.hp();
+    int foeHp = foe.hp();
+
+    // Round 1: guarding a normal attack costs 2 HP.
+    battle.play(player, foe, true, false);
+    assert(player.hp() == oldHp - 2);
+    assert(foe.hp() == foeHp);
+
+    // Round 2: guarding a charged attack prevents damage.
+    oldHp = player.hp();
+    battle.play(player, foe, true, false);
+    assert(player.hp() == oldHp);
+    assert(foe.hp() == foeHp);
+}
+
 int main() {
     testNormalAttack();
     testClawAttack();
     testGuard();
+    testChargedAttackDamage();
+    testGuardAgainstChargedAttack();
     testDefeatedMonster();
     testDefeatedPlayer();
 
