@@ -113,6 +113,57 @@ void testGuardAgainstChargedAttack() {
     assert(foe.hp() == foeHp);
 }
 
+void testLethalAttack() {
+    Player player;
+    Boss foe;
+    Battle battle;
+
+    // Leave the enemy with only 1 HP.
+    foe.damage(foe.hp() - 1);
+    assert(foe.hp() == 1);
+
+    int oldHp = player.hp();
+
+    battle.play(player, foe, false, false);
+
+    assert(!foe.alive());
+    assert(foe.hp() == 0);
+    assert(player.hp() == oldHp);
+}
+
+void testLethalEnemyAttack() {
+    Player player;
+    Boss foe;
+    Battle battle;
+
+    // Leave the player with only 1 HP.
+    player.damage(player.hp() - 1);
+
+    battle.play(player, foe, false, false);
+
+    assert(!player.alive());
+    assert(player.hp() == 0);
+}
+
+void testTurnProgression() {
+    Player player;
+    Boss foe;
+    Battle battle;
+
+    assert(battle.turn() == 1);
+
+    battle.play(player, foe, false, false);
+    assert(battle.turn() == 2);
+
+    battle.play(player, foe, true, false);
+    assert(battle.turn() == 3);
+
+    foe.damage(foe.hp());
+
+    battle.play(player, foe, false, false);
+    assert(battle.turn() == 3);
+}
+
 int main() {
     testNormalAttack();
     testClawAttack();
@@ -121,6 +172,9 @@ int main() {
     testGuardAgainstChargedAttack();
     testDefeatedMonster();
     testDefeatedPlayer();
+    testLethalAttack();
+    testLethalEnemyAttack();
+    testTurnProgression();
 
     std::cout << "All battle tests passed!" << std::endl;
     return 0;
